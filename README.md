@@ -31,8 +31,16 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Renseignez `LLM_API_KEY` et `LLM_MODEL` dans `.env` pour les futurs appels réels. Utilisez `LLM_BASE_URL` si le fournisseur retenu exige une URL d’API spécifique. Gardez `.env` sur votre machine. Le modèle et les paramètres communs aux quatre niveaux seront fixés lors de la validation des contrats A2.
+Pour les futurs appels réels, démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python installé dans le venv communiquera avec le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
+
+```dotenv
+LLM_API_KEY=ollama
+LLM_MODEL=qwen3:4b
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+```
+
+La valeur `ollama` est fournie au SDK pour l’accès au serveur local. L’empreinte du modèle, la version du serveur et les paramètres communs aux quatre niveaux figurent dans [le contrat A2](CONTRACTS.md).
 
 ## Commandes prévues
 
-Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `source .venv/bin/activate` sous macOS ou Linux, puis exécutez `python -m pip check` et `pytest -q`. Les tests de fondation fonctionnent hors réseau, sans clé API ni modèle téléchargé. L’interface et la reproduction des métriques utiliseront respectivement `streamlit run app.py` et `python eval.py`. Les étapes disponibles sont indiquées dans le journal d’avancement.
+Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `source .venv/bin/activate` sous macOS ou Linux, puis exécutez `python -m pip check` et `pytest -q`. Les tests de fondation et de contrat fonctionnent hors réseau, sans clé API ni modèle téléchargé. L’interface et la reproduction des métriques utiliseront respectivement `streamlit run app.py` et `python eval.py`. Les étapes disponibles sont indiquées dans le journal d’avancement.
