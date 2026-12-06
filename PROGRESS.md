@@ -24,6 +24,7 @@
 - Nouvelle vérification réelle via `openai==2.54.0` sur le serveur local. Empreinte et version conformes. `calculate_budget` et `get_transactions` ont chacun renvoyé un appel JSON avec les arguments attendus, puis une réponse correcte après un résultat d’outil simulé. Les appels structurés ont utilisé respectivement 420 et 495 tokens de sortie. Aucun outil métier ou fichier SQLite réel n’a été utilisé pour cet essai.
 - `python -m pytest -q tests/test_contracts.py` : 9 réussites en 0,10 s. `pytest -q` : 13 réussites en 19,11 s. `python -m pip check` : aucune dépendance incompatible. Les tests de contrat vérifient les signatures, les échanges JSON, la sérialisation de la trace, les classements simulés et les retours de confirmation/annulation. L’exécution réelle des outils et les protections contre le rejeu seront vérifiées en N2.
 - A2 terminée. A1 reste ouverte tant que l’installation sur la machine de Nils n’a pas été vérifiée. Le routeur sera raccordé aux composants pendant le développement et l’intégration.
+- Publication du jalon en attente. Le contrôle automatique a refusé le push vers `origin/thomas/llm-rag` faute d’autorisation explicite pour cette destination. L’intégration à `main` attend aussi la validation d’A1 et la revue commune.
 
 ## Tâches de Thomas et dépendances
 
