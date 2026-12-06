@@ -122,3 +122,34 @@ def test_run_propagates_unknown_usage_on_llm_failure(monkeypatch, contract_conte
     assert result["status"] == "error"
     assert result["tokens"] == {"input": None, "output": None}
     assert result["trace"]["steps"][0]["error_code"] == "timeout"
+
+
+def test_agent_context_replays_a_structured_tool_call_through_the_shared_router(monkeypatch, mock_retrieve):
+    import rag
+    from tools import new_database
+
+    calls = []
+    arguments = {"start_date": "2026-11-01", "end_date": "2026-11-30"}
+
+    def generate(messages, tools):
+        assert tools
+        calls.append(messages)
+        if len(calls) == 1:
+            return {"text": "", "tokens": {"input": 100, "output": 20}, "finish_reason": "tool_calls",
+                    "tool_calls": [{"id": "budget", "name": "calculate_budget", "arguments": arguments}]}
+        assistant = next(message for message in messages if message["role"] == "assistant")
+        assert assistant["tool_calls"] == [{"id": "budget", "name": "calculate_budget", "arguments": arguments}]
+        tool = next(message for message in messages if message["role"] == "tool")
+        assert tool["tool_call_id"] == "budget"
+        assert json.loads(tool["content"])["result"]["balance_eur"] == "529,21 €"
+        return {"text": '{"answer":"Solde de 529,21 €.","status":"answered","citations":[]}',
+                "tokens": {"input": 100, "output": 20}, "finish_reason": "stop", "tool_calls": []}
+
+    monkeypatch.setattr(rag, "retrieve", mock_retrieve)
+    monkeypatch.setattr(llm, "generate", generate)
+    with closing(new_database()) as db:
+        result = main.run(2, "Quel était mon solde en novembre 2026 ?", [],
+                          {"db": db, "reference_date": main.REFERENCE_DATE})
+    assert len(calls) == 2
+    assert result["status"] == "answered"
+    assert [event["name"] for event in result["tool_events"]] == ["calculate_budget"]

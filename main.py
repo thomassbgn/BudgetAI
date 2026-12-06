@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import Literal, NotRequired, Protocol, TypedDict
 
 
+REFERENCE_DATE = "2026-11-30"
 CONTRACT_VERSION = 1
 LLM_MODEL = "qwen3:4b"
 LLM_MODEL_DIGEST = "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
@@ -266,7 +267,16 @@ def estimate_input_tokens(messages: Sequence[Message], tools: Sequence[ToolSchem
 
 
 def run(level: Level, message: str | None, history: Sequence[HistoryMessage], context: RunContext) -> RunResult:
-    """Exécute un tour des niveaux 0 et 1. L'agent sera raccordé en C1."""
+    """Exécute le contexte de l'interface ou le contexte typé des niveaux 0 et 1."""
+    if isinstance(context, dict):
+        from agent import run as run_agent
+
+        return run_agent(
+            level, message, history, context,
+            generate=context.get("generate", _generate_for_agent),
+            retrieve=context.get("retrieve", _retrieve_for_agent),
+        )
+
     from llm import generate
 
     start = perf_counter()
@@ -339,6 +349,34 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
     citations: list[Citation] = [{"doc_id": available[chunk_id]["doc_id"], "chunk_id": chunk_id}
                                  for chunk_id in dict.fromkeys(chunk_ids)]
     return finish(answer, "answered", citations)
+
+
+def _generate_for_agent(messages, tools=None):
+    from llm import generate
+
+    normalized = []
+    for message in messages:
+        if message["role"] != "assistant" or not message.get("tool_calls"):
+            normalized.append(message)
+            continue
+        calls = []
+        for call in message["tool_calls"]:
+            function = call["function"]
+            arguments = json.loads(function["arguments"])
+            if not isinstance(arguments, dict):
+                raise LLMError("invalid_response", "L’appel d’outil précédent est inexploitable.")
+            calls.append({"id": call["id"], "name": function["name"], "arguments": arguments})
+        normalized.append({**message, "tool_calls": calls})
+    reply = generate(normalized, tools=tools)
+    if reply["finish_reason"] == "length":
+        raise LLMError("invalid_response", "La réponse de l’agent est tronquée.", reply["tokens"])
+    return reply
+
+
+def _retrieve_for_agent(query, k=RETRIEVAL_K, rerank=False):
+    from rag import retrieve
+
+    return retrieve(query, k=k, rerank=rerank)["passages"]
 
 
 _BUDGET_PROMPT = (

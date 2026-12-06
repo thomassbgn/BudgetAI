@@ -60,8 +60,58 @@
 ## 6 décembre 2026 — Choix du modèle et vérification avant C1
 
 - Qwen3 4B en Q4_K_M retenu comme modèle commun. L’évaluation vérifie le tag `qwen3:4b` et l’empreinte du modèle avant les essais réels. Le profil de départ conserve 1024 tokens de sortie par appel et doit être validé sur un échange métier complet.
-- Vérification GitHub. `main` contient A2 via la PR nº 3 (`8fa9a8b`). Les niveaux 0 et 1 et l’évaluateur sont sur `thomas/llm-rag` à partir de `c4a71fe`. Les modules Nils sont sur sa branche (`c1f6828`, PR nº 2).
+- Vérification GitHub. `main` contient A2 via la PR nº 3 (`8fa9a8b`). Les niveaux 0 et 1 et l’évaluateur sont sur `thomas/llm-rag` à partir de `c4a71fe`. Les modules Nils ont ensuite été intégrés à `main` via la PR nº 2 (`5dd9e3d`).
 - Montage de contrôle dans un dossier temporaire avec les fichiers de Nils repris tels quels. Sur la branche Nils seule, `python -m pytest -q tests/test_tools.py tests/test_agent.py tests/test_integration.py` donne 36 réussites. Avec les composants associés à `main.py` de Thomas, la suite agent s’arrête à la collecte, car elle importe `main.REFERENCE_DATE`. La suite d’intégration donne 1 réussite et 2 échecs. `app.py` attend aussi `REFERENCE_DATE`, et le routeur typé reçoit un dictionnaire avec la forme de contexte de la PR nº 2.
 - Sur la branche Thomas, `python -m pytest -q tests/test_eval.py tests/test_contracts.py` donne 16 réussites en 0,62 s et `pytest -q` donne 35 réussites en 19,07 s, hors réseau.
 - Le travail de Thomas est publié dans la [PR nº 4 en brouillon](https://github.com/thomassbgn/BudgetAI/pull/4) vers `main`. Les constats et la proposition de raccordement ont été [signalés à Nils sur la PR nº 2](https://github.com/thomassbgn/BudgetAI/pull/2#issuecomment-7458635705).
 - C1 reste ouverte. La revue commune doit retenir un seul contrat de date et de contexte (`RunContext`, état et décision), puis aligner le retour de `retrieve`, les événements d’outils et les traces. Conserver la protection de la PR nº 2 contre le rejeu et raccorder l’agent avant de relancer les tests d’isolation, de confirmation et d’annulation. C2 attend ces vérifications. Aucune campagne n’a été lancée.
+
+## 6 décembre 2026 — Données, agent et interface
+
+| Tâche | État |
+| --- | --- |
+| A1 | Installation vérifiée sur le poste de Nils avec Python 3.12.15 dans `.venv`. Les quatre tests de fondation passent. |
+| A2 | Contrat provisoire utilisé pour avancer avec des adaptateurs injectés. Le modèle et les champs communs restent à valider ensemble. |
+| A3 | `tests.jsonl` contient les dix tâches métier M01–M10 et les cinq demandes A01–A05. Les attendus numériques ont été recalculés indépendamment depuis le CSV. Les 25 cas D/U et les références documentaires dépendent du corpus. |
+| N1 | CSV, création d’une base par essai et quatre outils validés localement. Le CSV contient 100 transactions fictives avec la graine 20261130. |
+| N2 | Boucle agent, traces et cycle de confirmation vérifiés avec des adaptateurs de test. Vérifications ponctuelles avec Qwen3 sur une base en mémoire. |
+| N3 | Interface Streamlit vérifiée avec le service simulé. Le niveau 3 est sélectionnable et utilise le même agent que le niveau 2, avec `rerank=True`. |
+| C1–D2 | Le routeur commun est en place. L’intégration réelle et la comparaison attendent le client LLM, le corpus, la recherche et le reranker. |
+| E1–E4 | La campagne de 200 essais, le contrôle du pass³, l’analyse des échecs, le rapport final et la vidéo restent à faire après l’intégration. |
+
+### Contrat utilisé pour les essais
+
+- `main.run(level, message, history, context)` est partagé par l’interface et la future évaluation. L’historique utilise des entrées `role` et `content`. Le contexte reçoit la connexion `db`, une `reference_date` ISO et, pour l’évaluation, `scenario_id` et `attempt`. Les fonctions `generate` et `retrieve` peuvent y être injectées pour les tests.
+- `generate(messages, tools=None)` retourne `text`, `tool_calls` (champs `id`, `name`, `arguments`) et `tokens` (`input`, `output`). Les arguments d’un appel peuvent être un objet ou une chaîne JSON. Le texte final contient un objet avec `answer`, `status` et `citations` (liste de `chunk_id`). Une relance de format peut se faire sans outils, dans le budget du tour. Les arguments d’écriture restent en centimes. Les montants des résultats envoyés au modèle sont convertis en euros par Python.
+- `retrieve(query, k=5, rerank=False)` retourne les passages ordonnés avec `doc_id`, `chunk_id`, `text` et `score`. Au niveau 3, la liste peut exposer `candidates_before` pour tracer les rangs avant reclassement. La trace distingue les passages, les résultats des outils, les événements de confirmation, les tokens par appel et la durée. L’évaluation pourra écrire une ligne JSONL par tour à partir de `result["trace"]`.
+- L’interface garde l’action en attente en session. Un bouton transmet `decision` (`confirm` ou `cancel`) et `action_id` avec l’action courante. Une nouvelle demande la remplace et un changement de niveau la retire. SQLite utilise l’identifiant d’action comme identifiant de l’objectif pour empêcher une deuxième insertion après rejeu.
+- Les oracles de `tests.jsonl` restent dans l’évaluation. Chaque statut attendu correspond à un tour. Les contraintes métier indiquent les appels requis et interdits. L’état final se vérifie dans SQLite à partir de `expected_db_delta`.
+
+### Vérifications locales
+
+| Mois 2026 | Transactions | Revenus | Dépenses | Solde |
+| --- | ---: | ---: | ---: | ---: |
+| Septembre | 33 | 2 250,00 € | 1 806,79 € | 443,21 € |
+| Octobre | 33 | 2 250,00 € | 1 984,24 € | 265,76 € |
+| Novembre | 34 | 2 375,00 € | 1 845,79 € | 529,21 € |
+
+- En novembre, le logement est le poste principal avec 857,00 €. Une baisse de 15 % économise 128,55 € et porte le solde simulé à 657,76 €. Le taux d’épargne de novembre vaut 22,28 %.
+- Le logement et le transport représentent ensemble 54,54 % des dépenses de novembre. Un essai local avait donné 54,55 % dans le texte généré malgré les bons montants. Python fournit maintenant la part arrondie dans le résultat de l’outil. Le scénario M04 rejoué a donné 54,54 %.
+- `qwen3:8b` est installé dans Ollama (ID `500a1f067a9f`, quantification Q4_K_M). Des essais avec un adaptateur local temporaire et un passage simulé ont vérifié l’enchaînement budget puis simulation et le remplacement d’un objectif de 200 € par 350 €. Une relance bornée récupère un appel de simulation omis dans le scénario M01. La base était vide avant l’accord et contenait le seul objectif de 350 € après l’accord. Le client et la configuration pour la campagne restent à fixer. L’adaptateur commun devra limiter chaque sortie à 768 tokens. L’agent s’arrête à six étapes, quatre appels d’outils par étape ou 12 000 tokens cumulés estimés.
+- Le serveur Streamlit a répondu HTTP 200 sur son point de contrôle local. Les tests de l’interface couvrent le sélecteur, l’historique isolé, les sources et la trace, les tokens, la confirmation, l’annulation et la réinitialisation.
+- `pytest -q` dans l’environnement Python 3.12.15 donne 40 tests réussis en 7,38 s. `python -m pip check` valide les dépendances. La suite complète a été vérifiée hors du bac à sable après un échec intermittent de chargement de la DLL FAISS dans celui-ci. Les essais ponctuels avec Ollama utilisent des passages simulés et des bases jetables. La mesure comparative reste à faire avec le corpus final.
+
+Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans le routeur, puis vérifier les quatre niveaux avec les mêmes paramètres et le corpus figé avant toute mesure.
+
+## 6 décembre 2026 — Résolution de la PR nº 2
+
+- Les conflits de `main.py` et de `PROGRESS.md` sont résolus. Le routeur garde les types du contrat A2 ainsi que le contexte dictionnaire, les adaptateurs et la date de référence attendus par l’interface et l’agent de Nils.
+- `agent.py`, `app.py`, `tools.py`, les transactions et les 15 scénarios métier et ambigus sont repris à l’identique.
+- Tests hors réseau dans l’arbre de fusion. `python -m pytest -q tests/test_agent.py tests/test_integration.py tests/test_tools.py tests/test_contracts.py` : 45 réussites. `python -m pytest -q` : 49 réussites.
+- Le passage des niveaux réels au contexte A2 ainsi que le raccordement des implémentations LLM et RAG restent en C1 et dans la PR nº 4.
+
+## 6 décembre 2026 — Rapprochement de la PR nº 4 avec main
+
+- Les conflits de `main.py`, `PROGRESS.md` et `tests.jsonl` sont résolus. Les 40 scénarios comprennent les 15 lignes de Nils à l’identique. Le routeur garde le contexte typé des niveaux 0 et 1 et accepte le dictionnaire utilisé par Streamlit. Pour l’agent, les adaptateurs transmettent les passages au format attendu et normalisent les appels d’outils précédents pour le client LLM.
+- Tests hors réseau après résolution. `python -m pytest -q tests/test_agent.py tests/test_integration.py tests/test_tools.py tests/test_llm.py tests/test_rag.py tests/test_eval.py tests/test_contracts.py` : 68 réussites. `pytest -q` : 72 réussites. Un test de raccordement vérifie l’aller-retour d’un résultat d’outil entre l’agent et le client avec un LLM simulé et la base SQLite de test.
+- La PR nº 4 est préparée pour la revue de Nils. L’évaluation en contexte typé au niveau 2, la validation Ollama de bout en bout et le choix du reranking restent en C1/C2 et D1. Aucune campagne n’a été lancée.
