@@ -49,7 +49,7 @@
 | Tâche | Travail | Prérequis et état |
 | --- | --- | --- |
 | A1 | Fondation du dépôt | Validée sur la machine de Thomas. La PR nº 2 rapporte également une installation réussie et quatre tests de fondation sur le poste de Nils. |
-| A2 | Contrats, modèle commun versionné, trace JSONL et fixtures mockées | Contrat Thomas et fixtures disponibles. Alignement avec la PR nº 2 et choix du profil de campagne à revoir ensemble. |
+| A2 | Contrats, modèle commun versionné, trace JSONL et fixtures mockées | Qwen3 4B retenu. Alignement avec la PR nº 2 et validation du profil de bout en bout à effectuer. |
 | A3 | Scénarios et oracles | 40 scénarios assemblés et contrôlés. Revue du gel commun à effectuer. |
 | T1 → T2 | Corpus, client LLM et niveau 0, puis recherche documentaire et niveau 1 | Critères vérifiés localement. |
 | T3 | Évaluation, métriques, traces et notation | Validée sur fixtures. Mesure réelle après C1. |
@@ -57,4 +57,10 @@
 | D1 → D2 | Reranking, puis comparaison N2/N3 | D1 répond aux défauts observés en C2. Nils branche le niveau 3 dans l’interface. D2 est commun et requiert les deux niveaux comparables. |
 | E1 → E4 | Campagne finale, analyse des échecs, rapport et relecture | Les 200 essais requièrent les quatre niveaux intégrés, le corpus, le CSV, les oracles figés et l’accord préalable sur le budget. Le rapport et la relecture vidéo s’appuient sur les résultats vérifiés. |
 
-Prochaine étape commune. Revoir les écarts de la PR nº 2 avec Nils et fixer le profil du modèle, puis vérifier C1 aux niveaux 0 à 2. La mesure initiale C2 sur les 40 scénarios servira à décider du reranking.
+## 6 décembre 2026 — Choix du modèle et vérification avant C1
+
+- Qwen3 4B en Q4_K_M retenu comme modèle commun. L’évaluation vérifie le tag `qwen3:4b` et l’empreinte du modèle avant les essais réels. Le profil de départ conserve 1024 tokens de sortie par appel et doit être validé sur un échange métier complet.
+- Vérification GitHub. `main` contient A2 via la PR nº 3 (`8fa9a8b`). Les niveaux 0 et 1 et l’évaluateur sont sur `thomas/llm-rag` à partir de `c4a71fe`. Les modules Nils sont sur sa branche (`c1f6828`, PR nº 2).
+- Montage de contrôle dans un dossier temporaire avec les fichiers de Nils repris tels quels. Sur la branche Nils seule, `python -m pytest -q tests/test_tools.py tests/test_agent.py tests/test_integration.py` donne 36 réussites. Avec les composants associés à `main.py` de Thomas, la suite agent s’arrête à la collecte, car elle importe `main.REFERENCE_DATE`. La suite d’intégration donne 1 réussite et 2 échecs. `app.py` attend aussi `REFERENCE_DATE`, et le routeur typé reçoit un dictionnaire avec la forme de contexte de la PR nº 2.
+- Sur la branche Thomas, `python -m pytest -q tests/test_eval.py tests/test_contracts.py` donne 16 réussites en 0,62 s et `pytest -q` donne 35 réussites en 19,07 s, hors réseau.
+- C1 reste ouverte. La revue commune doit retenir un seul contrat de date et de contexte (`RunContext`, état et décision), puis aligner le retour de `retrieve`, les événements d’outils et les traces. Conserver la protection de la PR nº 2 contre le rejeu et raccorder l’agent avant de relancer les tests d’isolation, de confirmation et d’annulation. C2 attend ces vérifications. Aucune campagne n’a été lancée.

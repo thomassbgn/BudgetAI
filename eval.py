@@ -361,6 +361,8 @@ def _run_campaign(scenarios, options):
         raise ValueError("Utiliser un dossier vide pour une nouvelle campagne.")
     protocol = json.loads(options.protocol.read_text(encoding="utf-8"))
     base_url, model, _ = _settings()
+    if model != main.LLM_MODEL:
+        raise ValueError(f"La campagne utilise le modèle commun {main.LLM_MODEL}.")
     ollama = base_url.rstrip("/").removesuffix("/v1")
     with urlopen(ollama + "/api/version", timeout=5) as response:
         ollama_version = json.load(response)["version"]
@@ -370,7 +372,7 @@ def _run_campaign(scenarios, options):
                 "temperature": main.LLM_TEMPERATURE, "max_output_tokens": main.MAX_OUTPUT_TOKENS,
                 "timeout_seconds": main.LLM_TIMEOUT_SECONDS, "reasoning": "ollama_default"}
     hashes = {path.name: sha256(path.read_bytes()).hexdigest() for path in (CORPUS_PATH, CSV_PATH, options.scenarios)}
-    if (not settings["model_digest"] or protocol.get("llm") != settings or protocol.get("sha256") != hashes
+    if (settings["model_digest"] != main.LLM_MODEL_DIGEST or protocol.get("llm") != settings or protocol.get("sha256") != hashes
             or protocol.get("mode") != ("initial" if options.initial else "final")):
         raise ValueError("Le modèle, les paramètres, les fichiers ou le type de campagne diffèrent du protocole.")
     _default_index()

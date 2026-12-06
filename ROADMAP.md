@@ -70,7 +70,7 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 ## 5. Tâches et critères d'acceptation
 ### A — Fondation commune
 - [ ] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
-- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Contrat et mocks de Thomas vérifiés, alignement avec la PR nº 2 et choix du modèle commun à valider.
+- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Qwen3 4B retenu. Alignement des interfaces avec la PR nº 2 et validation du profil de bout en bout à effectuer.
 - [ ] A3 commun : préparer les 40 scénarios dès le départ, annoter documents et résultats attendus indépendamment du code. IDs uniques, 20/5/10/5. Figer corpus/CSV/oracles avant campagne finale.
 ### B — Développement parallèle
 - [x] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.

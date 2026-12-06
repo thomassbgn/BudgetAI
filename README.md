@@ -31,7 +31,7 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Pour les essais de développement sur le poste de Thomas, démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine. Le modèle commun de la campagne sera choisi après la comparaison des essais 4B et 8B.
+Le modèle commun retenu pour les quatre niveaux est Qwen3 4B. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
 
 ```dotenv
 LLM_API_KEY=ollama
