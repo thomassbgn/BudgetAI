@@ -40,6 +40,8 @@ results/                                               # résultats et traces
 Index et DB générés localement, ignorés par Git. AGENTS.md et CLAUDE.md renvoient à cette roadmap. Pas de package complexe ni de CI obligatoire.
 
 ## 3. Contrats communs à figer avant développement
+Les types, les paramètres et les exemples validés en A2 sont précisés dans [CONTRACTS.md](CONTRACTS.md).
+
 - main.run(level, message, history, context) retourne answer, status (answered/abstained/clarification/confirmation_required/error), citations, tool_events, pending_action, tokens, latency_ms, trace. context contient DB isolée, date de référence, confirmation explicite éventuelle. UI et eval utilisent le même point d'entrée.
 - llm.generate(messages, tools=None) retourne texte, appels structurés, tokens entrée/sortie ; mock injectable, timeout, erreurs explicites.
 - rag.retrieve(query, k=5, rerank=False) retourne passages classés avec doc_id, chunk_id, texte, score ; tracer les candidats avant/après reranking.
@@ -68,7 +70,7 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 ## 5. Tâches et critères d'acceptation
 ### A — Fondation commune
 - [ ] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
-- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Mocks compatibles.
+- [x] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Mocks compatibles.
 - [ ] A3 commun : préparer les 40 scénarios dès le départ, annoter documents et résultats attendus indépendamment du code. IDs uniques, 20/5/10/5. Figer corpus/CSV/oracles avant campagne finale.
 ### B — Développement parallèle
 - [ ] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.
