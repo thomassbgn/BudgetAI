@@ -8,6 +8,7 @@ from sqlite3 import Connection
 from typing import Literal, NotRequired, Protocol, TypedDict
 
 
+REFERENCE_DATE = "2026-11-30"
 CONTRACT_VERSION = 1
 LLM_MODEL = "qwen3:4b"
 LLM_MODEL_DIGEST = "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
@@ -264,5 +265,26 @@ def estimate_input_tokens(messages: Sequence[Message], tools: Sequence[ToolSchem
 
 
 def run(level: Level, message: str | None, history: Sequence[HistoryMessage], context: RunContext) -> RunResult:
-    """Point d'entrée partagé à brancher sur les implémentations des niveaux."""
-    raise NotImplementedError("Branchement des niveaux prévu à l'intégration C1.")
+    """Point d'entrée commun. Le contexte de l'interface Nils reste compatible."""
+    if not isinstance(context, dict):
+        raise NotImplementedError("Branchement du contexte A2 prévu à l'intégration C1.")
+
+    from agent import run as run_agent
+
+    return run_agent(
+        level, message, history, context,
+        generate=context.get("generate", _generate),
+        retrieve=context.get("retrieve", _retrieve),
+    )
+
+
+def _generate(messages, tools=None):
+    from llm import generate
+
+    return generate(messages, tools=tools)
+
+
+def _retrieve(query, k=RETRIEVAL_K, rerank=False):
+    from rag import retrieve
+
+    return retrieve(query, k=k, rerank=rerank)
