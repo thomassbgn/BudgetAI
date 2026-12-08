@@ -86,10 +86,10 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 - [x] D1 Thomas (C2) : reranker top 12 vers top 5, mêmes embeddings et agent. Classement, CPU, interface et citations vérifiés.
 - [x] D2 commun : pilote N2/N3 sur les mêmes questions et paramètres, gain et coût de recherche mesurés. Comparaison de bout en bout dans la campagne finale.
 ### E — Évaluation finale et rendu
-- [ ] E1 Thomas : 200 essais, métriques et résultats bruts disponibles. Contrôle de l’état final et du pass^3 par Nils à relire.
+- [ ] E1 Thomas : 200 essais, métriques et résultats bruts disponibles. Relecture de l’état final et du pass^3 par Nils à faire.
 - [x] E2 commun : cinq échecs réels analysés avec traces, causes et limites.
 - [ ] E3 Thomas : rapport de trois pages avec architecture, RAG, mesures, agent, confirmation et limites. Revue commune à faire.
-- [ ] E4 Nils : vidéo de 3 min 10 s disponible. Revue commune des livrables à faire.
+- [ ] E4 Nils : vidéo de 3 min 10 s disponible. Clone propre, pytest, UI, eval.py et contrôle des secrets vérifiés. Revue commune des livrables à faire.
 
 ## 6. Évaluation : scénarios à préparer dès A03
 Chaque ligne tests.jsonl : id, group, turns (messages et éventuelle confirmation/annulation simulée), reference_date, relevant_doc_ids, expected_facts, expected_numeric_values, expected_status_by_level, expected_tool_constraints, expected_db_delta, rubric. Les oracles restent hors contexte du modèle. Date de référence proposée : 2026-11-30. Les 40 scénarios sont assemblés dans `tests.jsonl` avec leurs références documentaires et leurs attendus. La revue commune précède le gel du corpus, du CSV et des oracles pour la campagne.
@@ -129,12 +129,12 @@ Une page Streamlit : sélecteur 0–3, chat, citations, statut, trace dépliable
 Rapport PDF 4 pages maximum : cas d'usage/architecture, choix justifiés/protocole, tableau, cinq échecs/limites/coûts. Vidéo 3–5 min : question réussie, abstention, tâche multi-étapes avec trace, action confirmée.
 
 ## 9. Validation finale
-- [ ] Quatre niveaux disponibles dans UI et eval, même modèle, isolation vérifiée.
-- [ ] Corpus sourcé, découpage et embeddings justifiés, CSV fictif figé.
-- [ ] Quatre schémas JSON, boucle bornée étapes/tokens, erreurs renvoyées, confirmation contrôlée par Python.
-- [ ] 40 scénarios, 200 essais, métriques et traces, comparaison N2/N3, cinq échecs analysés.
-- [ ] README, requirements, .env.example, aucun secret, pytest vert, python eval.py reproduit tableau.
-- [ ] Rapport et vidéo conformes.
+- [x] Quatre niveaux disponibles dans UI et eval, même modèle, isolation vérifiée.
+- [x] Corpus sourcé, découpage et embeddings justifiés, CSV fictif figé.
+- [x] Quatre schémas JSON, boucle bornée étapes/tokens, erreurs renvoyées, confirmation contrôlée par Python.
+- [x] 40 scénarios, 200 essais, métriques et traces, comparaison N2/N3, cinq échecs analysés.
+- [x] README, requirements, .env.example, aucun secret relevé, pytest vert, python eval.py reproduit tableau.
+- [x] Rapport et vidéo vérifiés sur les critères de format et de contenu.
 
 ## 10. Hors périmètre
 Authentification, banque réelle, paiement, multi-utilisateur, dashboard financier, cloud/Docker, fine-tuning, multi-agents, mémoire longue, CI avancée, gestion de portefeuille. Ne rien ajouter avant validation des livrables. Les choix 15 fiches, 100 transactions, modèles proposés et plafonds sont des décisions de simplification, pas des exigences du professeur ; ajuster seulement si les mesures le justifient.
