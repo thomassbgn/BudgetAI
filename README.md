@@ -48,3 +48,9 @@ Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\A
 `python eval.py` reproduit le tableau à partir des fichiers bruts et annotations dans `results/`. Les compteurs de couverture indiquent combien d’essais ou d’affirmations ont été annotés. Un résultat inconnu est laissé vide dans le CSV. Chaque ligne d’`annotations.jsonl` identifie un essai par `scenario_id`, `level` et `attempt`. `facts_ok` valide les faits attendus et leur attribution. `numeric_ok` peut trancher une formulation numérique équivalente, par exemple une baisse exprimée avec un montant positif. Pour la fidélité, `claims_total` et `claims_supported` comptent les affirmations documentaires vérifiables et celles étayées par les passages cités. Les statuts, les citations, les outils et les écritures sont vérifiés séparément par le code.
 
 `python eval.py --results results/initial` reproduit le tableau des 120 essais N0–N2. La mesure finale comporte 200 essais. Le protocole approuvé contient `mode` (`initial` ou `final`), `llm` (`model`, `model_digest`, `ollama_version`, `temperature`, `max_output_tokens`, `timeout_seconds`, `reasoning`), `sha256` (empreintes de `corpus.jsonl`, `transactions.csv` et `tests.jsonl`) et, pour la finale, `reranker` (`model`, `revision`). Le code vérifie ces valeurs avant les appels. Pour une nouvelle exécution, ajoutez `--run --protocol chemin/protocole.json --confirm-protocol`, `--initial` pour la mesure initiale et `--results` avec un dossier neuf.
+
+## Livrables
+
+- [Rapport comparatif (PDF, 3 pages)](output/pdf/BudgetAI-rapport.pdf)
+- [Démonstration commentée (MP4, 3 min 10 s)](output/video/BudgetAI-demonstration.mp4), à partir des réponses et traces enregistrées pendant la campagne.
+- [Métriques finales (CSV)](results/metrics.csv) et [analyse de cinq échecs (JSON)](results/failure-analysis.json)

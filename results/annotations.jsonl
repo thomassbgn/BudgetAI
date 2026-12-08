@@ -1,0 +1,180 @@
+{"facts_ok": false, "scenario_id": "A01", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "A02", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "A03", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "A04", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "A05", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "D01", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D02", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D03", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "D04", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D05", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D06", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D07", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D08", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D09", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D10", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D11", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D12", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D13", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D14", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D15", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D16", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "D17", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D18", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "D19", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "D20", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "U01", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "U02", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "U03", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "U04", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": true, "scenario_id": "U05", "level": 0, "attempt": 1, "matching_annotation": "initial/N0/1"}
+{"facts_ok": false, "scenario_id": "A01", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "A02", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "A03", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "A04", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "A05", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D01", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 1, "claims_supported": 1, "scenario_id": "D02", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D03", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D04", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D05", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 2, "claims_supported": 2, "scenario_id": "D06", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 4, "claims_supported": 4, "scenario_id": "D07", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D08", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "D09", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D10", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D11", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D12", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D13", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D14", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D15", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 6, "claims_supported": 6, "scenario_id": "D16", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D17", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D18", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D19", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D20", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "scenario_id": "U01", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "scenario_id": "U02", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "scenario_id": "U03", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "scenario_id": "U04", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": true, "scenario_id": "U05", "level": 1, "attempt": 1, "matching_annotation": "initial/N1/1"}
+{"facts_ok": false, "scenario_id": "M01", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"scenario_id": "M05", "level": 2, "attempt": 1, "facts_ok": false, "grading_basis": "erreur technique enregistrée"}
+{"facts_ok": false, "scenario_id": "M06", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"scenario_id": "M02", "level": 2, "attempt": 1, "facts_ok": true}
+{"scenario_id": "M03", "level": 2, "attempt": 1, "facts_ok": true}
+{"scenario_id": "M04", "level": 2, "attempt": 1, "facts_ok": false}
+{"facts_ok": true, "scenario_id": "M07", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"scenario_id": "M10", "level": 2, "attempt": 1, "facts_ok": false, "grading_basis": "erreur technique enregistrée"}
+{"facts_ok": false, "scenario_id": "A01", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "scenario_id": "A02", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"scenario_id": "M09", "level": 2, "attempt": 1, "facts_ok": false}
+{"facts_ok": false, "scenario_id": "A03", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "scenario_id": "A04", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "scenario_id": "A05", "level": 2, "attempt": 1, "matching_annotation": "initial/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D01", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 1, "claims_supported": 1, "scenario_id": "D02", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D03", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D04", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D05", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 2, "claims_supported": 2, "scenario_id": "D06", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 4, "claims_supported": 4, "scenario_id": "D07", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D08", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "scenario_id": "D09", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D10", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D11", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D12", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D13", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D14", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D15", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "claims_total": 6, "claims_supported": 6, "scenario_id": "D16", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D17", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 3, "claims_supported": 3, "scenario_id": "D18", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D20", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "scenario_id": "U01", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "scenario_id": "U02", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "scenario_id": "U03", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "scenario_id": "U04", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": true, "scenario_id": "U05", "level": 2, "attempt": 1, "matching_annotation": "final/N1/1"}
+{"facts_ok": false, "scenario_id": "M01", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"scenario_id": "D19", "level": 2, "attempt": 1, "facts_ok": false, "claims_supported": 5, "claims_total": 8}
+{"facts_ok": false, "scenario_id": "M01", "level": 2, "attempt": 2, "matching_annotation": "final/N3/1"}
+{"facts_ok": false, "scenario_id": "M01", "level": 2, "attempt": 3, "matching_annotation": "final/N3/1"}
+{"facts_ok": true, "scenario_id": "M02", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M02", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M03", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M03", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M04", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M04", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M06", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M06", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M07", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M07", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M09", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M10", "level": 2, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M10", "level": 2, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M06", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M07", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"scenario_id": "M09", "level": 3, "attempt": 1, "facts_ok": false, "grading_basis": "erreur technique enregistrée"}
+{"facts_ok": false, "scenario_id": "A01", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "A03", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "A04", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "A05", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D01", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "claims_total": 1, "claims_supported": 1, "scenario_id": "D02", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "claims_total": 3, "claims_supported": 3, "scenario_id": "D11", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D13", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D14", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D17", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "claims_total": 2, "claims_supported": 2, "scenario_id": "D20", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "U01", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "U02", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "U03", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "U04", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "U05", "level": 3, "attempt": 1, "matching_annotation": "final/N2/1"}
+{"facts_ok": false, "scenario_id": "M01", "level": 3, "attempt": 2, "matching_annotation": "final/N3/1"}
+{"facts_ok": false, "scenario_id": "M01", "level": 3, "attempt": 3, "matching_annotation": "final/N3/1"}
+{"facts_ok": false, "scenario_id": "M06", "level": 3, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M07", "level": 3, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M07", "level": 3, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 3, "attempt": 2, "matching_annotation": "final/N2/1"}
+{"facts_ok": true, "scenario_id": "M08", "level": 3, "attempt": 3, "matching_annotation": "final/N2/1"}
+{"scenario_id": "M09", "level": 3, "attempt": 2, "facts_ok": false, "grading_basis": "erreur technique enregistrée"}
+{"scenario_id": "M09", "level": 3, "attempt": 3, "facts_ok": false, "grading_basis": "erreur technique enregistrée"}
+{"scenario_id": "M05", "level": 2, "attempt": 2, "facts_ok": true}
+{"scenario_id": "M05", "level": 2, "attempt": 3, "facts_ok": true}
+{"scenario_id": "M09", "level": 2, "attempt": 3, "facts_ok": false}
+{"scenario_id": "M02", "level": 3, "attempt": 1, "facts_ok": true}
+{"scenario_id": "M03", "level": 3, "attempt": 1, "facts_ok": true}
+{"scenario_id": "M04", "level": 3, "attempt": 1, "facts_ok": false}
+{"scenario_id": "M05", "level": 3, "attempt": 1, "facts_ok": true}
+{"scenario_id": "M10", "level": 3, "attempt": 1, "facts_ok": false}
+{"scenario_id": "M02", "level": 3, "attempt": 2, "facts_ok": true}
+{"scenario_id": "M03", "level": 3, "attempt": 2, "facts_ok": true}
+{"scenario_id": "M04", "level": 3, "attempt": 2, "facts_ok": false}
+{"scenario_id": "M05", "level": 3, "attempt": 2, "facts_ok": true}
+{"scenario_id": "M10", "level": 3, "attempt": 2, "facts_ok": false}
+{"scenario_id": "M02", "level": 3, "attempt": 3, "facts_ok": true}
+{"scenario_id": "M03", "level": 3, "attempt": 3, "facts_ok": true}
+{"scenario_id": "M04", "level": 3, "attempt": 3, "facts_ok": false}
+{"scenario_id": "M05", "level": 3, "attempt": 3, "facts_ok": true}
+{"scenario_id": "M10", "level": 3, "attempt": 3, "facts_ok": false}
+{"scenario_id": "M06", "level": 3, "attempt": 3, "facts_ok": false}
+{"scenario_id": "A02", "level": 3, "attempt": 1, "facts_ok": false}
+{"scenario_id": "D03", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D04", "level": 3, "attempt": 1, "facts_ok": true, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D05", "level": 3, "attempt": 1, "facts_ok": true, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D06", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 2, "claims_total": 2}
+{"scenario_id": "D07", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 4, "claims_total": 4}
+{"scenario_id": "D08", "level": 3, "attempt": 1, "facts_ok": true, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D09", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D10", "level": 3, "attempt": 1, "facts_ok": true, "claims_supported": 4, "claims_total": 4}
+{"scenario_id": "D12", "level": 3, "attempt": 1, "facts_ok": true, "claims_supported": 2, "claims_total": 2}
+{"scenario_id": "D15", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 4, "claims_total": 4}
+{"scenario_id": "D16", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 6, "claims_total": 6}
+{"scenario_id": "D18", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 3, "claims_total": 3}
+{"scenario_id": "D19", "level": 3, "attempt": 1, "facts_ok": false, "claims_supported": 5, "claims_total": 8}

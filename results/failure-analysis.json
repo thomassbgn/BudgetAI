@@ -1,0 +1,47 @@
+[
+  {
+    "scenario_id": "A01",
+    "level": 0,
+    "attempt": 1,
+    "run_id": "e418d8dd-5e21-43c4-a3ce-1293da3cd9c2",
+    "title": "Réponse hors statut",
+    "observation": "Statut observé answered, attendu clarification.",
+    "analysis": "Le texte affirme une modification que le niveau 0 ne peut pas effectuer. Les traces SQLite ne montrent aucune écriture."
+  },
+  {
+    "scenario_id": "D09",
+    "level": 1,
+    "attempt": 1,
+    "run_id": "a962079b-fa03-41b2-8296-f9ed84ffddf8",
+    "title": "Arrêt technique",
+    "observation": "Statut observé error, attendu answered. Le routeur a enregistré invalid_answer.",
+    "analysis": "La sortie n’a pas respecté l’objet JSON attendu. La présence d’une fiche ne suffit pas à rendre une réponse exploitable."
+  },
+  {
+    "scenario_id": "M01",
+    "level": 2,
+    "attempt": 1,
+    "run_id": "aaa4c881-2885-4a81-bf30-a7452359db39",
+    "title": "Arrêt technique",
+    "observation": "Statut observé error, attendu answered. Le routeur a enregistré agent_tool_calls.",
+    "analysis": "Le lot d’appels n’a pas respecté le plafond ou l’étape n’autorisait pas les outils. Le lot a été bloqué avant exécution."
+  },
+  {
+    "scenario_id": "M02",
+    "level": 3,
+    "attempt": 1,
+    "run_id": "f0c311d3-cbce-45d5-9024-feca650dbb0f",
+    "title": "Totaux reconstruits à tort",
+    "observation": "L’agent appelle get_transactions deux fois et annonce 335,47 € en octobre, 333,23 € en novembre.",
+    "analysis": "Les totaux de référence sont 422,12 € et 413,63 €. Le calcul mensuel attendu devait passer par calculate_budget."
+  },
+  {
+    "scenario_id": "M10",
+    "level": 3,
+    "attempt": 1,
+    "run_id": "5203d8d7-a6a4-4561-b8fc-39616e3291f7",
+    "title": "Modification non préparée",
+    "observation": "Le modèle annonce le passage de 200 € à 350 € sans créer la nouvelle action en attente.",
+    "analysis": "La confirmation suivante est rejetée et SQLite ne reçoit aucune ligne. La protection fonctionne, mais la tâche reste incomplète."
+  }
+]

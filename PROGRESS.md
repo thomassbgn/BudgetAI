@@ -137,4 +137,8 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 
 ## 8 décembre 2026 — Campagne finale et rendu
 
-- `python eval.py --run --protocol results/protocol.json --confirm-protocol` prévu pour 200 essais locaux. Le protocole verrouille les empreintes des données, du modèle et la révision du reranker.
+- `python eval.py --run --protocol results/protocol.json --confirm-protocol` a terminé les 200 essais Ollama (40/40/60/60). Le protocole verrouille les empreintes des données, du modèle et la révision du reranker. Les réponses brutes, les 232 traces, les annotations et la configuration sont dans `results/`.
+- `python eval.py` régénère `results/metrics.csv` avec 40 cas notés par niveau. Exactitude N0–N3 de 42,5 %, 62,5 %, 45 % et 47,5 %. Entre N2 et N3, rappel@5 de 97,5 % à 100 %, MRR@5 de 95 % à 100 %, succès métier et pass³ de 30 % à 40 %. La latence moyenne passe de 33,92 s à 43,17 s. Les six écritures SQLite suivent chacune une confirmation avec les arguments de l’action en attente.
+- `results/failure-analysis.json` documente cinq échecs avec leurs traces et leur effet observable. Le [rapport PDF](output/pdf/BudgetAI-rapport.pdf) compte trois pages. La [vidéo](output/video/BudgetAI-demonstration.mp4) dure 3 min 10 s et rejoue quatre cas enregistrés avec narration, de la citation à l’écriture confirmée.
+- `python -m pytest -q` : 73 tests réussis. `python -m pip check` : aucune dépendance en conflit. PDF relu page par page, vidéo vérifiée visuellement et flux H.264/AAC contrôlés.
+- Reste la revue de Nils sur l’état final et le pass³, puis la revue commune des livrables et la fusion.

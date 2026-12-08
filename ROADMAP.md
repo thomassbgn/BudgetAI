@@ -86,10 +86,10 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 - [x] D1 Thomas (C2) : reranker top 12 vers top 5, mêmes embeddings et agent. Classement, CPU, interface et citations vérifiés.
 - [x] D2 commun : pilote N2/N3 sur les mêmes questions et paramètres, gain et coût de recherche mesurés. Comparaison de bout en bout dans la campagne finale.
 ### E — Évaluation finale et rendu
-- [ ] E1 Thomas : campagne finale 200 essais, métriques et résultats bruts. Nils contrôle état final et pass^3.
-- [ ] E2 commun : analyser cinq échecs réels avec traces, causes et limites ; si moins de cinq, le signaler sans inventer.
-- [ ] E3 Thomas : rapport architecture/RAG/mesures ; Nils : agent/confirmation/limites ; fusion 4 pages max.
-- [ ] E4 Nils : vidéo 3–5 min ; Thomas relit. Clone propre, pytest, UI, eval.py, contrôle secrets et livrables ensemble.
+- [ ] E1 Thomas : 200 essais, métriques et résultats bruts disponibles. Contrôle de l’état final et du pass^3 par Nils à relire.
+- [x] E2 commun : cinq échecs réels analysés avec traces, causes et limites.
+- [ ] E3 Thomas : rapport de trois pages avec architecture, RAG, mesures, agent, confirmation et limites. Revue commune à faire.
+- [ ] E4 Nils : vidéo de 3 min 10 s disponible. Revue commune des livrables à faire.
 
 ## 6. Évaluation : scénarios à préparer dès A03
 Chaque ligne tests.jsonl : id, group, turns (messages et éventuelle confirmation/annulation simulée), reference_date, relevant_doc_ids, expected_facts, expected_numeric_values, expected_status_by_level, expected_tool_constraints, expected_db_delta, rubric. Les oracles restent hors contexte du modèle. Date de référence proposée : 2026-11-30. Les 40 scénarios sont assemblés dans `tests.jsonl` avec leurs références documentaires et leurs attendus. La revue commune précède le gel du corpus, du CSV et des oracles pour la campagne.
