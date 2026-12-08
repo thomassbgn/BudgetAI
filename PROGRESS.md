@@ -8,7 +8,7 @@
 - Installation depuis `requirements.txt` réussie sous Windows avec Python 3.12.15 dans un environnement virtuel neuf. `python -m pip check` ne signale aucune dépendance incompatible.
 - Tests exécutés hors réseau. `python -m pytest -q tests/test_setup.py` : 4 réussites en 40,70 s. `pytest -q` : 4 réussites en 15,15 s.
 - `git check-ignore` confirme l’exclusion de `.env`, `.env.local`, `.streamlit/secrets.toml`, de l’environnement virtuel et des fichiers SQLite/FAISS générés. Le modèle `.env.example` reste versionnable avec les trois champs vides. Aucun motif de clé secrète détecté dans les fichiers du projet.
-- La fondation est intégrée à `main` via la PR nº 1. La vérification sur le poste de Nils figure dans la section Données, agent et interface.
+- Les fichiers de fondation ont été intégrés à `main` dans la PR nº 1, commit de fusion `7aad126`. La PR nº 2 rapporte une installation réussie et quatre tests de fondation sur le poste de Nils.
 
 ## 6 décembre 2026 — Vérification locale du modèle pour A2
 
@@ -19,27 +19,52 @@
 
 ## 6 décembre 2026 — Contrat A2 validé
 
-- Contrat v1 approuvé par Thomas et consigné dans [CONTRACTS.md](CONTRACTS.md) avec les types Python de `main.py`, les exemples JSON/JSONL et les mocks réutilisables de `tests/conftest.py`. Nils dispose des interfaces pour développer ses modules. Le modèle commun est `qwen3:4b` sous Ollama `0.40.21`, avec l’empreinte ci-dessus, à température `0` et avec un plafond de `1024` tokens de sortie par appel.
+- Contrat v1 approuvé par Thomas et consigné dans [CONTRACTS.md](CONTRACTS.md) avec les types Python de `main.py`, les exemples JSON/JSONL et les mocks réutilisables de `tests/conftest.py`. Le profil d’essai de Thomas est `qwen3:4b` sous Ollama `0.40.21`, avec l’empreinte ci-dessus, à température `0` et avec un plafond de `1024` tokens de sortie par appel. Le profil de campagne reste à valider ensemble après les essais 8B de Nils.
 - Budget N2/N3 fixé à `12000` tokens par tour, 6 appels LLM et 4 appels d’outils par réponse LLM. Le contrat précise l’estimation avant appel, le traitement de l’usage inconnu, la sérialisation des confirmations et la portée exacte des traces.
 - Nouvelle vérification réelle via `openai==2.54.0` sur le serveur local. Empreinte et version conformes. `calculate_budget` et `get_transactions` ont chacun renvoyé un appel JSON avec les arguments attendus, puis une réponse correcte après un résultat d’outil simulé. Les appels structurés ont utilisé respectivement 420 et 495 tokens de sortie. Aucun outil métier ou fichier SQLite réel n’a été utilisé pour cet essai.
 - `python -m pytest -q tests/test_contracts.py` : 9 réussites en 0,10 s. `pytest -q` : 13 réussites en 19,11 s. `python -m pip check` : aucune dépendance incompatible. Les tests de contrat vérifient les signatures, les échanges JSON, la sérialisation de la trace, les classements simulés et les retours de confirmation/annulation. L’exécution réelle des outils et les protections contre le rejeu seront vérifiées en N2.
-- A2 terminée. A1 reste ouverte tant que l’installation sur la machine de Nils n’a pas été vérifiée. Le routeur sera raccordé aux composants pendant le développement et l’intégration.
-- Le contrat A2 de Thomas est intégré à `main` via la PR nº 3. Les composants LLM et RAG restent en revue dans la PR nº 4.
+- A2 constitue le contrat de référence de Thomas. La branche de Nils utilise un contrat provisoire dont les écarts sont à résorber en revue commune.
+- État distant vérifié. `origin/thomas/llm-rag` contient le contrat A2. `origin/main` contient la fondation A1 et précède le contrat A2. Le prochain passage à `main` se fait par une PR de la branche Thomas et la revue commune prévue par la roadmap.
+
+## 6 décembre 2026 — T1, T2, scénarios A3 et évaluateur T3
+
+- T1 validée. `llm.py` adapte les appels d’outils A2 au format Ollama, valide leurs arguments JSON et expose les erreurs et compteurs. Le test N0 contrôle le corps de la requête et vérifie l’absence de passages, de schémas d’outils et d’accès SQLite. Les 15 fiches françaises originales de `data/corpus.jsonl` couvrent les 20 thèmes documentaires.
+- T2 validée. `rag.py` utilise `intfloat/multilingual-e5-small` sur CPU (révision `614241f622f53c4eeff9890bdc4f31cfecc418b3`), les préfixes `query:` et `passage:` et un `IndexFlatIP` sur vecteurs normalisés. Les fenêtres de 200 mots avec 30 mots de recouvrement gardent les 15 fiches actuelles entières. Le contrôle du tokenizer a mesuré 233 à 263 tokens d’entrée par fiche avec le titre et le préfixe, sous la limite de 512. La trace conserve 12 candidats et N1 utilise les 5 premiers. Un identifiant de citation hors de ces passages entraîne l’abstention.
+- Essais locaux limités avec Qwen3 4B et le vrai encodeur. Avec les consignes initiales, N0 et un cas N1 ont atteint le plafond de `1024` tokens. Après avoir raccourci les consignes à paramètres fournisseur constants, N0 a répondu à la question sur le budget mensuel (116 tokens d’entrée, 661 de sortie). N1 a cité `charges:1` sur la question couverte (1657, 899) et s’est abstenu sur le numéro de compte absent (1664, 388). Ces trois essais vérifient le fonctionnement local.
+- Essai distinct via `llm.generate` avec `calculate_budget`. L’appel JSON a produit les deux dates attendues (203 tokens d’entrée, 420 de sortie). La relecture du résultat fictif dans l’enveloppe A2 a été acceptée par Ollama mais la génération finale a atteint le plafond (278, 1024) avec `finish_reason=length`. Le rejeu du message d’outil et la gestion de la troncature sont couverts sur fixtures. Le profil de campagne doit encore passer un échange métier de bout en bout avec l’agent raccordé.
+- A3 préparée. `tests.jsonl` a 40 identifiants uniques répartis en 20/5/10/5. Les 15 lignes M/A sont identiques octet pour octet à celles de la PR nº 2, commit `c1f6828`. Les 25 nouvelles lignes portent les faits attendus et les IDs documentaires pertinents. Nils signale dans sa PR avoir vérifié ses oracles depuis le CSV. Le gel commun du corpus, du CSV et des attendus reste à faire avant la campagne.
+- T3 validée sur fixtures. `eval.py` calcule Recall@5, MRR@5, pass³ et les autres métriques, lit les annotations manuelles, vérifie l’état SQLite et prépare les essais isolés via `main.run`. Le mode réel exige les niveaux raccordés et un protocole approuvé. `python eval.py` a indiqué l’absence de résultats bruts. Aucune mesure comparative ni campagne de 200 essais n’a été lancée.
+- Vérifications finales hors réseau. `python -m pytest -q tests/test_llm.py tests/test_rag.py tests/test_eval.py tests/test_contracts.py` : 31 réussites en 2,46 s. `pytest -q` : 35 réussites en 15,30 s. `python -m pip check` : aucune dépendance incompatible. `git diff --check` : aucun défaut d’espacement.
+
+### Points à revoir avec Nils avant C1
+
+- Garder une seule forme commune pour `RunContext`, la date et les confirmations. A2 porte `confirmation`, `action_id` et `arguments` dans des structures typées. La PR utilise un dictionnaire avec `decision`, `id` et `args`. Conserver la protection SQLite de la PR contre le rejeu dans le raccordement.
+- Normaliser les messages d’outils. A2 utilise des arguments décodés et l’enveloppe `ok/data` ou `ok/error`. La PR accepte aussi des arguments encodés côté agent et retourne `ok/result` avec des noms supplémentaires ou différents (`expenses_cents`, `top_categories`). Valider la forme interne avant d’adapter l’agent et les outils.
+- Aligner le retour RAG et la trace. A2 fournit `passages`, `before_rerank` et `after_rerank`, des rangs explicites et des événements versionnés. La PR consomme une liste de passages avec `candidates_before` éventuel et produit une autre structure de trace. Préserver les 12 candidats denses pour les métriques et utiliser `finish_reason` pour arrêter les sorties tronquées avant tout appel d’outil.
+- Choisir ensemble l’empreinte du modèle, la version d’Ollama, le plafond de sortie et la politique de raisonnement. La PR rapporte Qwen3 8B avec un plafond de 768 tokens côté agent. Thomas a vérifié Qwen3 4B avec 1024 tokens. Tester le même profil sur les échanges documentaires et métier avant la mesure initiale.
+- Consultation réalisée à partir de la référence Git de la PR. Les points ci-dessus ont été transmis à Nils dans la discussion de la PR nº 2. Les fichiers attribués à Nils sont restés sur sa branche.
 
 ## Tâches de Thomas et dépendances
 
 | Tâche | Travail | Prérequis et état |
 | --- | --- | --- |
-| A1 | Fondation du dépôt | Validée sur la machine de travail. Installation à vérifier sur la machine de Nils. |
-| A2 | Contrats, modèle commun versionné, trace JSONL et fixtures mockées | Validée. Interfaces et fixtures disponibles pour Thomas et Nils. |
-| A3 | Scénarios et oracles | Thomas prépare les questions documentaires et sans réponse. Nils prépare les tâches métier et valide les attendus à partir du CSV. Les IDs de documents dépendent du corpus et les chiffres définitifs du CSV figé. |
-| T1 → T2 | Corpus, client LLM et niveau 0, puis recherche documentaire et niveau 1 | T1 dépend d’A2. T2 dépend de T1. |
-| T3 | Évaluation, métriques, traces et notation | Dépend d’A3. |
+| A1 | Fondation du dépôt | Validée sur la machine de Thomas. La PR nº 2 rapporte également une installation réussie et quatre tests de fondation sur le poste de Nils. |
+| A2 | Contrats, modèle commun versionné, trace JSONL et fixtures mockées | Qwen3 4B retenu. Alignement avec la PR nº 2 et validation du profil de bout en bout à effectuer. |
+| A3 | Scénarios et oracles | 40 scénarios assemblés et contrôlés. Revue du gel commun à effectuer. |
+| T1 → T2 | Corpus, client LLM et niveau 0, puis recherche documentaire et niveau 1 | Critères vérifiés localement. |
+| T3 | Évaluation, métriques, traces et notation | Validée sur fixtures. Mesure réelle après C1. |
 | C1 → C2 | Intégration des niveaux 0 à 2, puis mesure initiale et analyse des défauts du RAG | C1 est commun et dépend de T2 ainsi que de l’agent et de l’interface de Nils (N2 et N3). C2 dépend de T3 et C1. |
 | D1 → D2 | Reranking, puis comparaison N2/N3 | D1 répond aux défauts observés en C2. Nils branche le niveau 3 dans l’interface. D2 est commun et requiert les deux niveaux comparables. |
 | E1 → E4 | Campagne finale, analyse des échecs, rapport et relecture | Les 200 essais requièrent les quatre niveaux intégrés, le corpus, le CSV, les oracles figés et l’accord préalable sur le budget. Le rapport et la relecture vidéo s’appuient sur les résultats vérifiés. |
 
-Prochaines tâches de Thomas. Préparer les scénarios documentaires et d’abstention d’A3, puis développer le corpus, le client LLM et le niveau 0 (T1). Le premier test d’acceptation de T1 vérifiera que le modèle ne reçoit ni passages documentaires ni données SQLite en N0.
+## 6 décembre 2026 — Choix du modèle et vérification avant C1
+
+- Qwen3 4B en Q4_K_M retenu comme modèle commun. L’évaluation vérifie le tag `qwen3:4b` et l’empreinte du modèle avant les essais réels. Le profil de départ conserve 1024 tokens de sortie par appel et doit être validé sur un échange métier complet.
+- Vérification GitHub. `main` contient A2 via la PR nº 3 (`8fa9a8b`). Les niveaux 0 et 1 et l’évaluateur sont sur `thomas/llm-rag` à partir de `c4a71fe`. Les modules Nils ont ensuite été intégrés à `main` via la PR nº 2 (`5dd9e3d`).
+- Montage de contrôle dans un dossier temporaire avec les fichiers de Nils repris tels quels. Sur la branche Nils seule, `python -m pytest -q tests/test_tools.py tests/test_agent.py tests/test_integration.py` donne 36 réussites. Avec les composants associés à `main.py` de Thomas, la suite agent s’arrête à la collecte, car elle importe `main.REFERENCE_DATE`. La suite d’intégration donne 1 réussite et 2 échecs. `app.py` attend aussi `REFERENCE_DATE`, et le routeur typé reçoit un dictionnaire avec la forme de contexte de la PR nº 2.
+- Sur la branche Thomas, `python -m pytest -q tests/test_eval.py tests/test_contracts.py` donne 16 réussites en 0,62 s et `pytest -q` donne 35 réussites en 19,07 s, hors réseau.
+- Le travail de Thomas est publié dans la [PR nº 4 en brouillon](https://github.com/thomassbgn/BudgetAI/pull/4) vers `main`. Les constats et la proposition de raccordement ont été [signalés à Nils sur la PR nº 2](https://github.com/thomassbgn/BudgetAI/pull/2#issuecomment-7458635705).
+- C1 reste ouverte. La revue commune doit retenir un seul contrat de date et de contexte (`RunContext`, état et décision), puis aligner le retour de `retrieve`, les événements d’outils et les traces. Conserver la protection de la PR nº 2 contre le rejeu et raccorder l’agent avant de relancer les tests d’isolation, de confirmation et d’annulation. C2 attend ces vérifications. Aucune campagne n’a été lancée.
 
 ## 6 décembre 2026 — Données, agent et interface
 
@@ -84,3 +109,9 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 - `agent.py`, `app.py`, `tools.py`, les transactions et les 15 scénarios métier et ambigus sont repris à l’identique.
 - Tests hors réseau dans l’arbre de fusion. `python -m pytest -q tests/test_agent.py tests/test_integration.py tests/test_tools.py tests/test_contracts.py` : 45 réussites. `python -m pytest -q` : 49 réussites.
 - Le passage des niveaux réels au contexte A2 ainsi que le raccordement des implémentations LLM et RAG restent en C1 et dans la PR nº 4.
+
+## 6 décembre 2026 — Rapprochement de la PR nº 4 avec main
+
+- Les conflits de `main.py`, `PROGRESS.md` et `tests.jsonl` sont résolus. Les 40 scénarios comprennent les 15 lignes de Nils à l’identique. Le routeur garde le contexte typé des niveaux 0 et 1 et accepte le dictionnaire utilisé par Streamlit. Pour l’agent, les adaptateurs transmettent les passages au format attendu et normalisent les appels d’outils précédents pour le client LLM.
+- Tests hors réseau après résolution. `python -m pytest -q tests/test_agent.py tests/test_integration.py tests/test_tools.py tests/test_llm.py tests/test_rag.py tests/test_eval.py tests/test_contracts.py` : 68 réussites. `pytest -q` : 72 réussites. Un test de raccordement vérifie l’aller-retour d’un résultat d’outil entre l’agent et le client avec un LLM simulé et la base SQLite de test.
+- La PR nº 4 est préparée pour la revue de Nils. L’évaluation en contexte typé au niveau 2, la validation Ollama de bout en bout et le choix du reranking restent en C1/C2 et D1. Aucune campagne n’a été lancée.

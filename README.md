@@ -31,7 +31,7 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Pour les futurs appels réels, démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python installé dans le venv communiquera avec le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
+Le modèle commun retenu pour les quatre niveaux est Qwen3 4B. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
 
 ```dotenv
 LLM_API_KEY=ollama
@@ -41,6 +41,10 @@ LLM_BASE_URL=http://127.0.0.1:11434/v1
 
 La valeur `ollama` est fournie au SDK pour l’accès au serveur local. L’empreinte du modèle, la version du serveur et les paramètres communs aux quatre niveaux figurent dans [le contrat A2](CONTRACTS.md).
 
-## Commandes prévues
+## Tests et évaluation
 
-Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `source .venv/bin/activate` sous macOS ou Linux, puis exécutez `python -m pip check` et `pytest -q`. Les tests de fondation et de contrat fonctionnent hors réseau, sans clé API ni modèle téléchargé. L’interface et la reproduction des métriques utiliseront respectivement `streamlit run app.py` et `python eval.py`. Les étapes disponibles sont indiquées dans le journal d’avancement.
+Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `source .venv/bin/activate` sous macOS ou Linux, puis exécutez `python -m pip check` et `pytest -q`. Les tests fonctionnent hors réseau, avec des modèles simulés. Le niveau 1 charge l’encodeur `intfloat/multilingual-e5-small` sur CPU au premier appel et garde l’index FAISS en mémoire.
+
+`python eval.py` reproduit le tableau à partir des fichiers bruts et annotations dans `results/`. Les compteurs de couverture indiquent combien d’essais ou d’affirmations ont été annotés. Un résultat inconnu est laissé vide dans le CSV. Chaque ligne d’`annotations.jsonl` identifie un essai par `scenario_id`, `level` et `attempt`. `facts_ok` valide les faits attendus et leur attribution. `numeric_ok` peut trancher une formulation numérique équivalente, par exemple une baisse exprimée avec un montant positif. Pour la fidélité, `claims_total` et `claims_supported` comptent les affirmations documentaires vérifiables et celles étayées par les passages cités. Les statuts, les citations, les outils et les écritures sont vérifiés séparément par le code.
+
+Après l’intégration, `python eval.py --run --initial --protocol chemin/protocole.json --confirm-protocol` couvre les 40 scénarios aux niveaux 0 à 2. La mesure finale utilise la même commande sans `--initial`, sur accord commun, pour 200 essais. Le protocole approuvé contient `mode` (`initial` ou `final`), `llm` (`model`, `model_digest`, `ollama_version`, `temperature`, `max_output_tokens`, `timeout_seconds`, `reasoning`) et `sha256` (empreintes de `corpus.jsonl`, `transactions.csv` et `tests.jsonl`). Le code vérifie ces valeurs avant les appels. `--results` permet de choisir un dossier neuf pour isoler les sorties de chaque mesure.

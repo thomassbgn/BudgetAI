@@ -70,12 +70,12 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 ## 5. Tâches et critères d'acceptation
 ### A — Fondation commune
 - [ ] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
-- [x] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Mocks compatibles.
+- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Qwen3 4B retenu. Alignement des interfaces avec la PR nº 2 et validation du profil de bout en bout à effectuer.
 - [ ] A3 commun : préparer les 40 scénarios dès le départ, annoter documents et résultats attendus indépendamment du code. IDs uniques, 20/5/10/5. Figer corpus/CSV/oracles avant campagne finale.
 ### B — Développement parallèle
-- [ ] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.
-- [ ] T2 Thomas (T1) : embeddings, FAISS, niveau 1, citations et abstention. Test : IDs valides, question couverte et absente, pas de citation inventée.
-- [ ] T3 Thomas (A3) : eval.py, métriques, traces et règles de notation. Test : Recall/MRR sur classement connu et pass^3 sur résultats jouets.
+- [x] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.
+- [x] T2 Thomas (T1) : embeddings, FAISS, niveau 1, citations et abstention. Test : IDs valides, question couverte et absente, pas de citation inventée.
+- [x] T3 Thomas (A3) : eval.py, métriques, traces et règles de notation. Test : Recall/MRR sur classement connu et pass^3 sur résultats jouets.
 - [ ] N1 Nils (A2) : CSV, SQLite, quatre outils et schémas JSON. Test : 100 lignes, totaux exacts, erreurs de paramètres.
 - [ ] N2 Nils (N1) : boucle agent et confirmation. Test : appels multiples, erreurs, plafond étapes/tokens, aucune écriture avant accord, une seule après, zéro après annulation.
 - [ ] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
@@ -92,7 +92,7 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 - [ ] E4 Nils : vidéo 3–5 min ; Thomas relit. Clone propre, pytest, UI, eval.py, contrôle secrets et livrables ensemble.
 
 ## 6. Évaluation : scénarios à préparer dès A03
-Chaque ligne tests.jsonl : id, group, turns (messages et éventuelle confirmation/annulation simulée), reference_date, relevant_doc_ids, expected_facts, expected_numeric_values, expected_status_by_level, expected_tool_constraints, expected_db_delta, rubric. Les oracles restent hors contexte du modèle. Date de référence proposée : 2026-11-30. Les valeurs numériques exactes sont renseignées à partir du CSV figé ; les IDs documentaires après création du corpus. Les 40 scénarios suivants sont le plan de test, pas encore des résultats ni un fichier JSONL exécutable.
+Chaque ligne tests.jsonl : id, group, turns (messages et éventuelle confirmation/annulation simulée), reference_date, relevant_doc_ids, expected_facts, expected_numeric_values, expected_status_by_level, expected_tool_constraints, expected_db_delta, rubric. Les oracles restent hors contexte du modèle. Date de référence proposée : 2026-11-30. Les 40 scénarios sont assemblés dans `tests.jsonl` avec leurs références documentaires et leurs attendus. La revue commune précède le gel du corpus, du CSV et des oracles pour la campagne.
 
 ### 20 questions documentaires (Thomas)
 D01 charges fixes vs variables ; D02 budget mensuel ; D03 méthode 50/30/20 ; D04 épargne de précaution ; D05 objectif SMART ; D06 dépenses annuelles ; D07 suivi des abonnements ; D08 dépenses essentielles ; D09 revenus irréguliers ; D10 planification d'un achat ; D11 suivi hebdomadaire ; D12 enveloppes budgétaires ; D13 reste à vivre ; D14 arbitrage loisirs ; D15 imprévus ; D16 dépenses impulsives ; D17 solde positif/négatif ; D18 automatiser l'épargne ; D19 réviser un budget ; D20 distinguer épargne et solde disponible. Pour chaque question : formulation naturelle, 1–3 faits attendus et documents pertinents annotés.
