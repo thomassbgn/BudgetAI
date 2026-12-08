@@ -76,7 +76,7 @@ def test_token_forecast_and_observed_usage_stop_tools(context):
     assert result["status"] == "error"
     assert not result["tool_events"]
     assert result["tokens"]["input"] == agent.MAX_TOKENS
-    result = run(2, "é" * agent.MAX_TOKENS, [], context | {"generate": generate})
+    result = run(2, "é" * (2 * agent.MAX_TOKENS), [], context | {"generate": generate})
     assert result["status"] == "error"
     assert result["tokens"] == {"input": 0, "output": 0}
     assert result["trace"]["steps"][-1]["kind"] == "tokens"

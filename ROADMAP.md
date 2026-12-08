@@ -69,18 +69,18 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 
 ## 5. Tâches et critères d'acceptation
 ### A — Fondation commune
-- [ ] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
-- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Qwen3 4B retenu. Alignement des interfaces avec la PR nº 2 et validation du profil de bout en bout à effectuer.
-- [ ] A3 commun : préparer les 40 scénarios dès le départ, annoter documents et résultats attendus indépendamment du code. IDs uniques, 20/5/10/5. Figer corpus/CSV/oracles avant campagne finale.
+- [x] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
+- [x] A2 Thomas + Nils : contrats, modèle commun Qwen3 4B Instruct 2507, traces et fixtures validés sur N0–N2.
+- [x] A3 commun : 40 scénarios annotés, IDs uniques et répartition 20/5/10/5. Empreintes du corpus, du CSV et des scénarios enregistrées dans le protocole.
 ### B — Développement parallèle
 - [x] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.
 - [x] T2 Thomas (T1) : embeddings, FAISS, niveau 1, citations et abstention. Test : IDs valides, question couverte et absente, pas de citation inventée.
 - [x] T3 Thomas (A3) : eval.py, métriques, traces et règles de notation. Test : Recall/MRR sur classement connu et pass^3 sur résultats jouets.
-- [ ] N1 Nils (A2) : CSV, SQLite, quatre outils et schémas JSON. Test : 100 lignes, totaux exacts, erreurs de paramètres.
-- [ ] N2 Nils (N1) : boucle agent et confirmation. Test : appels multiples, erreurs, plafond étapes/tokens, aucune écriture avant accord, une seule après, zéro après annulation.
-- [ ] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
+- [x] N1 Nils (A2) : CSV, SQLite, quatre outils et schémas JSON. Test : 100 lignes, totaux exacts, erreurs de paramètres.
+- [x] N2 Nils (N1) : boucle agent et confirmation. Test : appels multiples, erreurs, plafond étapes/tokens, aucune écriture avant accord, une seule après, zéro après annulation.
+- [x] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
 ### C — Intégration et mesure initiale
-- [ ] C1 commun (T2,N2,N3) : brancher main.run, vérifier N0–N2, isolation des niveaux, tests bout en bout.
+- [x] C1 commun (T2,N2,N3) : `main.run` commun à Streamlit et à `eval.py`, N0–N2 vérifiés et isolation testée.
 - [ ] C2 Thomas (T3,C1) : première mesure sur les 40 cas, identifier défauts du RAG N2. Nils vérifie les oracles métier et les confirmations.
 ### D — Extension unique
 - [ ] D1 Thomas (C2) : reranker top 10–15 vers top 5 ; mêmes embeddings et agent. Tester classement, temps CPU, citations. Nils branche le niveau 3 dans l'interface.

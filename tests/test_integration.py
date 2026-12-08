@@ -125,24 +125,32 @@ def test_scenario_files_have_business_oracles():
 
 
 def test_streamlit_chat_confirmation_reset_and_level_isolation(monkeypatch):
-    def retrieve(query, k, rerank):
-        return [{"doc_id": "budget", "chunk_id": "budget-1", "text": "Suivre ses dépenses.", "score": 0.8}]
+    import llm
+    import rag
 
-    def generate(messages, tools):
+    def retrieve(query, k, rerank):
+        rank = {"doc_id": "budget", "chunk_id": "budget-1", "rank": 1, "score": 0.8}
+        return {"passages": [{**rank, "text": "Suivre ses dépenses."}],
+                "before_rerank": [rank], "after_rerank": [rank]}
+
+    def generate(messages, tools=None):
         message = messages[-1]["content"]
         if message.startswith("Objectif"):
             amount = int(message.split()[-1])
-            return _reply("", calls=[("save_savings_goal", {"label": "Vacances", "monthly_amount_cents": amount})])
+            return {**_reply("", calls=[("save_savings_goal", {"label": "Vacances", "monthly_amount_cents": amount})]),
+                    "finish_reason": "tool_calls"}
         citations = ["budget-1"] if any("Passages documentaires" in turn["content"] for turn in messages) else []
-        return _reply("Réponse budgétaire simulée", citations)
+        return {**_reply("Réponse budgétaire simulée", citations), "finish_reason": "stop"}
 
     run = main.run
     invocations = []
 
     def service(level, message, history, context):
-        invocations.append((level, message, history, context["decision"]))
-        return run(level, message, history, context | {"retrieve": retrieve, "generate": generate})
+        invocations.append((level, message, history, context.confirmation))
+        return run(level, message, history, context)
 
+    monkeypatch.setattr(rag, "retrieve", retrieve)
+    monkeypatch.setattr(llm, "generate", generate)
     monkeypatch.setattr(main, "run", service)
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py")).run()
     assert not app.exception

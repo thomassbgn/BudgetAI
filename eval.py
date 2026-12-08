@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from contextlib import closing
+from contextlib import ExitStack, closing
 from copy import deepcopy
 import csv
 from datetime import date
@@ -381,18 +381,29 @@ def _run_campaign(scenarios, options):
     warmup = generate([{"role": "user", "content": "Réponds uniquement par le mot BudgetAI."}])
     if warmup["finish_reason"] != "stop":
         raise ValueError("Le préchauffage du LLM n'a pas produit de réponse complète.")
-    rows = [run_attempt(level, scenario, attempt, service=main.run, new_database=new_database)
-            for level, scenario, attempt in campaign_plan(scenarios, initial=options.initial)]
+    plan = list(campaign_plan(scenarios, initial=options.initial))
     destination.mkdir(parents=True, exist_ok=True)
-    for level in sorted(levels):
-        _write_jsonl(destination / f"raw_level_{level}.jsonl", (row for row in rows if row["level"] == level))
-    _write_jsonl(destination / "traces.jsonl", (turn["result"]["trace"] for row in rows for turn in row["turns"]))
     _write_jsonl(destination / "annotations.jsonl", [])
     metadata = {"protocol": protocol, "embedding_model": EMBEDDING_MODEL, "embedding_revision": EMBEDDING_REVISION,
                 "cache_policy": "Index FAISS et LLM préchauffés avant chaque campagne, index conservé en mémoire.",
+                "planned_trials": len(plan), "complete": False,
                 "python": platform.python_version(), "platform": platform.platform(), "processor": platform.processor(),
                 "dependencies": {name: version(name) for name in ("openai", "faiss-cpu", "sentence-transformers")}}
-    (destination / "configuration.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    configuration = destination / "configuration.json"
+    configuration.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with ExitStack() as stack:
+        outputs = {level: stack.enter_context((destination / f"raw_level_{level}.jsonl").open(
+            "x", encoding="utf-8", newline="\n", buffering=1)) for level in sorted(levels)}
+        traces = stack.enter_context((destination / "traces.jsonl").open(
+            "x", encoding="utf-8", newline="\n", buffering=1))
+        for index, (level, scenario, attempt) in enumerate(plan, 1):
+            row = run_attempt(level, scenario, attempt, service=main.run, new_database=new_database)
+            for turn in row["turns"]:
+                traces.write(json.dumps(turn["result"]["trace"], ensure_ascii=False, allow_nan=False) + "\n")
+            outputs[level].write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+            print(f"[{index}/{len(plan)}] N{level} {scenario['id']} essai {attempt}", flush=True)
+    metadata["complete"] = True
+    configuration.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def cli(argv=None):

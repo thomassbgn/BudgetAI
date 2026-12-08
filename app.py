@@ -1,5 +1,8 @@
 """Interface Streamlit de BudgetAI."""
 
+from datetime import date
+from uuid import uuid4
+
 import streamlit as st
 
 import main
@@ -26,19 +29,19 @@ def _show_result(result):
         with st.expander("Sources documentaires"):
             for citation in result["citations"]:
                 st.text(f"{citation['doc_id']} · {citation['chunk_id']}")
-                st.text(citation["text"])
+                if citation.get("text"):
+                    st.text(citation["text"])
     with st.expander("Trace d'exécution"):
         st.json(result["trace"])
 
 
-def _submit(state, level, service, *, message="", decision=None):
+def _submit(state, level, service, *, message=None, decision=None):
     pending = state.pop("pending_action", None)
     if level >= 2 and "db" not in state:
         state["db"] = new_database(check_same_thread=False)
-    context = {
-        "db": state.get("db"), "reference_date": main.REFERENCE_DATE, "pending_action": pending,
-        "decision": decision, "action_id": pending["id"] if decision and pending else None,
-    }
+    confirmation = {"decision": decision, "action_id": pending["action_id"]} if decision and pending else None
+    context = main.RunContext(db=state.get("db"), reference_date=date.fromisoformat(main.REFERENCE_DATE),
+                              run_id=str(uuid4()), pending_action=pending, confirmation=confirmation)
     history = [{key: turn[key] for key in ("role", "content")} for turn in state["history"]]
     with st.spinner("BudgetAI traite la demande…"):
         result = service(level, message, history, context)
@@ -72,13 +75,13 @@ def render(service=None):
                 _show_result(turn["result"])
     pending = state.get("pending_action")
     if pending:
-        args = pending["args"]
+        args = pending["arguments"]
         st.text(f"{args['label']} · {format_euros(args['monthly_amount_cents'])} par mois")
         confirm, cancel = st.columns(2)
-        if confirm.button("Confirmer", key=f"confirm_{pending['id']}"):
+        if confirm.button("Confirmer", key=f"confirm_{pending['action_id']}"):
             _submit(state, level, service, decision="confirm")
             st.rerun()
-        if cancel.button("Annuler", key=f"cancel_{pending['id']}"):
+        if cancel.button("Annuler", key=f"cancel_{pending['action_id']}"):
             _submit(state, level, service, decision="cancel")
             st.rerun()
     if message := st.chat_input("Pose une question sur ton budget"):

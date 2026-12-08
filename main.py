@@ -11,8 +11,8 @@ from typing import Literal, NotRequired, Protocol, TypedDict
 
 REFERENCE_DATE = "2026-11-30"
 CONTRACT_VERSION = 1
-LLM_MODEL = "qwen3:4b"
-LLM_MODEL_DIGEST = "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+LLM_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+LLM_MODEL_DIGEST = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
 OLLAMA_VERSION = "0.40.21"
 LLM_BASE_URL = "http://127.0.0.1:11434/v1"
 LLM_TEMPERATURE = 0.0
@@ -23,7 +23,7 @@ MAX_AGENT_STEPS = 6
 MAX_TOOL_CALLS_PER_STEP = 4
 RETRIEVAL_K = 5
 RETRIEVAL_CANDIDATES = 12
-AVAILABLE_LEVELS = (0, 1)
+AVAILABLE_LEVELS = (0, 1, 2)
 
 type Level = Literal[0, 1, 2, 3]
 type Status = Literal["answered", "abstained", "clarification", "confirmation_required", "error"]
@@ -277,6 +277,9 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
             retrieve=context.get("retrieve", _retrieve_for_agent),
         )
 
+    if level >= 2 and level in AVAILABLE_LEVELS and context.db is not None:
+        return _run_typed_agent(level, message, history, context)
+
     from llm import generate
 
     start = perf_counter()
@@ -296,6 +299,8 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
 
     if level not in AVAILABLE_LEVELS:
         return finish("Ce niveau sera disponible après son intégration.", "error", error_code="level_unavailable")
+    if level >= 2:
+        return finish("La base budgétaire est indisponible.", "error", error_code="db_unavailable")
     if context.confirmation is not None or not isinstance(message, str) or not message.strip():
         return finish("Précise ta demande budgétaire.", "clarification")
 
@@ -351,6 +356,73 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
     return finish(answer, "answered", citations)
 
 
+def _run_typed_agent(level, message, history, context):
+    from agent import run as run_agent
+    from rag import retrieve
+
+    pending = context.pending_action
+    decision = context.confirmation
+    agent_context = {
+        "db": context.db, "reference_date": context.reference_date.isoformat(),
+        "pending_action": {"id": pending["action_id"], "level": pending["level"],
+                           "name": pending["name"], "args": pending["arguments"]} if pending else None,
+        "decision": decision["decision"] if decision else None,
+        "action_id": decision["action_id"] if decision else None,
+    }
+    ranking = None
+
+    def retrieve_passages(query, k, rerank):
+        nonlocal ranking
+        ranking = retrieve(query, k=k, rerank=rerank)
+        return ranking["passages"]
+
+    observed = run_agent(level, message, history, agent_context,
+                         generate=_generate_for_agent, retrieve=retrieve_passages)
+    steps = []
+    confirmation = None
+    error_code = None
+    for entry in observed["trace"]["steps"]:
+        kind = entry["type"]
+        if kind == "retrieval" and ranking is not None:
+            steps.append({"kind": "retrieval", "before_rerank": ranking["before_rerank"],
+                          "after_rerank": ranking["after_rerank"]})
+        elif kind == "llm":
+            steps.append({"kind": "llm", "step": entry["step"], "tokens": entry["tokens"],
+                          "estimated_input_tokens": entry["estimated_input"],
+                          "finish_reason": entry.get("finish_reason"), "error_code": entry.get("error_code")})
+        elif kind == "confirmation":
+            outcomes = {"invalid": "rejected", "replaced": "invalidated", "pending": "pending",
+                        "saved": "confirmed", "cancelled": "cancelled"}
+            action_id = entry.get("action_id") or (decision["action_id"] if decision else "")
+            confirmation = {"action_id": action_id, "outcome": outcomes.get(entry["outcome"], "rejected")}
+        elif kind in {"error", "limit"}:
+            error_code = f"agent_{entry.get('stage', entry.get('kind', 'error'))}"
+
+    events = []
+    for entry in observed["tool_events"]:
+        outcome = ({"ok": True, "data": entry["result"]} if entry["ok"]
+                   else {"ok": False, "error": entry["error"]})
+        event = {"call_id": entry.get("call_id"), "name": entry["name"],
+                 "arguments": entry["arguments"] or {}, "result": outcome}
+        events.append(event)
+        tool_step = {"kind": "tool", "step": entry.get("step"), "event": event}
+        # Insert after the model call that produced the event, keeping sibling calls in order.
+        position = next((index for index, step in enumerate(steps)
+                         if step["kind"] == "llm" and entry.get("step") is not None
+                         and step["step"] > entry["step"]), len(steps))
+        steps.insert(position, tool_step)
+
+    proposed = observed["pending_action"]
+    return {**observed, "tool_events": events,
+            "pending_action": {"action_id": proposed["id"], "level": proposed["level"],
+                               "name": proposed["name"], "arguments": proposed["args"]} if proposed else None,
+            "trace": {"version": CONTRACT_VERSION, "run_id": context.run_id,
+                      "scenario_id": context.scenario_id, "level": level, "attempt": context.attempt,
+                      "steps": steps, "confirmation": confirmation, "tokens": observed["tokens"],
+                      "latency_ms": observed["latency_ms"], "status": observed["status"],
+                      "error_code": (error_code or "agent_error") if observed["status"] == "error" else None}}
+
+
 def _generate_for_agent(messages, tools=None):
     from llm import generate
 
@@ -367,10 +439,7 @@ def _generate_for_agent(messages, tools=None):
                 raise LLMError("invalid_response", "L’appel d’outil précédent est inexploitable.")
             calls.append({"id": call["id"], "name": function["name"], "arguments": arguments})
         normalized.append({**message, "tool_calls": calls})
-    reply = generate(normalized, tools=tools)
-    if reply["finish_reason"] == "length":
-        raise LLMError("invalid_response", "La réponse de l’agent est tronquée.", reply["tokens"])
-    return reply
+    return generate(normalized, tools=tools)
 
 
 def _retrieve_for_agent(query, k=RETRIEVAL_K, rerank=False):

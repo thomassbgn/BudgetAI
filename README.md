@@ -31,11 +31,11 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Le modèle commun retenu pour les quatre niveaux est Qwen3 4B. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
+Le modèle commun retenu est Qwen3 4B Instruct 2507. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b-instruct-2507-q4_K_M`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
 
 ```dotenv
 LLM_API_KEY=ollama
-LLM_MODEL=qwen3:4b
+LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M
 LLM_BASE_URL=http://127.0.0.1:11434/v1
 ```
 
