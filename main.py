@@ -4,9 +4,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 import json
+import re
 from sqlite3 import Connection
 from time import perf_counter
 from typing import Literal, NotRequired, Protocol, TypedDict
+from unicodedata import combining, normalize
 
 
 REFERENCE_DATE = "2026-11-30"
@@ -23,7 +25,7 @@ MAX_AGENT_STEPS = 6
 MAX_TOOL_CALLS_PER_STEP = 4
 RETRIEVAL_K = 5
 RETRIEVAL_CANDIDATES = 12
-AVAILABLE_LEVELS = (0, 1, 2)
+AVAILABLE_LEVELS = (0, 1, 2, 3)
 
 type Level = Literal[0, 1, 2, 3]
 type Status = Literal["answered", "abstained", "clarification", "confirmation_required", "error"]
@@ -266,6 +268,27 @@ def estimate_input_tokens(messages: Sequence[Message], tools: Sequence[ToolSchem
     return (byte_count + 2) // 3 + 128 + 16 * len(messages)
 
 
+_TOOL_ACTION = re.compile(r"\b(enregistr\w*|sauvegard\w*|simul\w*|objectif\b[^.!?]*\d)\b")
+_GOAL_CHANGE = re.compile(r"\b(modifi\w*|chang\w*|remplac\w*|finalement)\b")
+_DATA_PERIOD = re.compile(r"\b(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|"
+                          r"ce mois|mois dernier|cette semaine|hier|aujourd'hui|20\d\d)\b")
+_BUDGET_DATA = re.compile(r"\b(depenses?|revenus?|solde|budget|transactions?|loisirs|abonnements?|alimentation|transport)\b")
+_DIRECT_QUERY = re.compile(r"\b(combien (?:j'ai|ai-je) depense|(?:liste|affiche|montre).{0,32}transactions|"
+                           r"(?:quel est|calcule) mon solde|mes depenses)\b")
+
+
+def _requests_budget_tools(message: str | None, context: RunContext) -> bool:
+    if context.confirmation is not None:
+        return True
+    if not message:
+        return False
+    text = "".join(character for character in normalize("NFKD", message.casefold()) if not combining(character))
+    text = text.replace("’", "'")
+    return bool(_TOOL_ACTION.search(text) or _DIRECT_QUERY.search(text)
+                or (_DATA_PERIOD.search(text) and _BUDGET_DATA.search(text))
+                or (context.pending_action and _GOAL_CHANGE.search(text)))
+
+
 def run(level: Level, message: str | None, history: Sequence[HistoryMessage], context: RunContext) -> RunResult:
     """Exécute le contexte de l'interface ou le contexte typé des niveaux 0 et 1."""
     if isinstance(context, dict):
@@ -277,7 +300,8 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
             retrieve=context.get("retrieve", _retrieve_for_agent),
         )
 
-    if level >= 2 and level in AVAILABLE_LEVELS and context.db is not None:
+    needs_tools = level >= 2 and level in AVAILABLE_LEVELS and _requests_budget_tools(message, context)
+    if needs_tools and context.db is not None:
         return _run_typed_agent(level, message, history, context)
 
     from llm import generate
@@ -299,18 +323,18 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
 
     if level not in AVAILABLE_LEVELS:
         return finish("Ce niveau sera disponible après son intégration.", "error", error_code="level_unavailable")
-    if level >= 2:
+    if needs_tools:
         return finish("La base budgétaire est indisponible.", "error", error_code="db_unavailable")
     if context.confirmation is not None or not isinstance(message, str) or not message.strip():
         return finish("Précise ta demande budgétaire.", "clarification")
 
     passages: list[Passage] = []
     prompt = _BUDGET_PROMPT
-    if level == 1:
+    if level >= 1:
         from rag import retrieve
 
         try:
-            retrieved = retrieve(message)
+            retrieved = retrieve(message, rerank=True) if level == 3 else retrieve(message)
         except Exception:
             return finish("La recherche documentaire est indisponible.", "error", error_code="retrieval_error")
         passages = retrieved["passages"]
@@ -322,7 +346,7 @@ def run(level: Level, message: str | None, history: Sequence[HistoryMessage], co
     messages: list[Message] = [{"role": "system", "content": prompt}]
     messages.extend({"role": turn["role"], "content": turn["content"]} for turn in history
                     if turn["role"] in ("user", "assistant") and isinstance(turn["content"], str))
-    if level == 1:
+    if level >= 1:
         evidence = [{key: passage[key] for key in ("doc_id", "chunk_id", "text")} for passage in passages]
         message = json.dumps({"question": message, "passages": evidence}, ensure_ascii=False)
     messages.append({"role": "user", "content": message})

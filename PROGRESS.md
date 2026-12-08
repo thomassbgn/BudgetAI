@@ -125,4 +125,16 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 
 ## 8 décembre 2026 — Mesure initiale C2
 
-- `python eval.py --run --initial --protocol results/initial/protocol.json --confirm-protocol --results results/initial` lancé avec Ollama local et une base SQLite neuve par essai. Les 120 essais N0–N2 sont conservés dans le journal brut au fil de l’exécution. Les résultats restent provisoires jusqu’au dernier essai et à la revue des réponses.
+- `python eval.py --run --initial --protocol results/initial/protocol.json --confirm-protocol --results results/initial` : 120 essais réels terminés, annotés et reproductibles dans `results/initial/metrics.csv`. Exactitude N0 42,5 %, N1 62,5 %, N2 10 %. Le N2 réussit trois tâches métier sur dix, avec 23 erreurs techniques sur 40. Confirmations M07/M08 conformes aux écritures attendues.
+- Rappel@5 dense de 97,5 % et MRR@5 de 95 %. D10 perd `objectif` au rang 6. D06 et D15 reçoivent leur fiche pertinente au rang 2. Les erreurs d’outil et de format du N2 sont traitées séparément du reclassement.
+
+## 8 décembre 2026 — Reranking D1 et comparaison D2
+
+- CrossEncoder mMARCO multilingue `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` sur CPU, révision `1427fd652930e4ba29e8149678df786c240d8825`. Il reclasse les 12 candidats denses pour transmettre les 5 premiers au niveau 3. Les 73 tests passent.
+- Sur les 20 questions documentaires, le pilote à index chaud (`results/rerank-pilot.json`) donne un Recall@5 de 97,5 % → 100 % et un MRR@5 de 95 % → 100 %. `objectif` remonte du rang 6 au rang 3 sur D10. D06 et D15 remontent leur source principale du rang 2 au rang 1. Durée moyenne de recherche 36 ms en dense et 1 661 ms avec reranking sur ce pilote.
+- Correction commune N2/N3 à la suite de C2. Les questions de méthode passent par le parcours documentaire et les demandes de calcul, de consultation ou d’action activent les outils. Les deux niveaux utilisent la même règle, les mêmes limites et le même agent. Le comparatif final ne varie que sur le classement des passages.
+- Essai Ollama sur le même D10 aux niveaux 2 et 3, avec citation `achat:1` dans les deux cas. N3 s’abstient sur U02 et enregistre l’objectif M07 à 200 € une seule fois après confirmation. Quatre essais et leurs traces dans `results/rerank-ollama-pilot.jsonl`.
+
+## 8 décembre 2026 — Campagne finale et rendu
+
+- `python eval.py --run --protocol results/protocol.json --confirm-protocol` prévu pour 200 essais locaux. Le protocole verrouille les empreintes des données, du modèle et la révision du reranker.

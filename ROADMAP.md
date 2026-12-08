@@ -81,10 +81,10 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 - [x] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
 ### C — Intégration et mesure initiale
 - [x] C1 commun (T2,N2,N3) : `main.run` commun à Streamlit et à `eval.py`, N0–N2 vérifiés et isolation testée.
-- [ ] C2 Thomas (T3,C1) : première mesure sur les 40 cas, identifier défauts du RAG N2. Nils vérifie les oracles métier et les confirmations.
+- [x] C2 Thomas (T3,C1) : première mesure sur les 40 cas aux niveaux 0 à 2, traces et oracles métier vérifiés.
 ### D — Extension unique
-- [ ] D1 Thomas (C2) : reranker top 10–15 vers top 5 ; mêmes embeddings et agent. Tester classement, temps CPU, citations. Nils branche le niveau 3 dans l'interface.
-- [ ] D2 commun : comparer N2/N3 sur mêmes questions et paramètres ; expliquer gain ou absence de gain et coût.
+- [x] D1 Thomas (C2) : reranker top 12 vers top 5, mêmes embeddings et agent. Classement, CPU, interface et citations vérifiés.
+- [x] D2 commun : pilote N2/N3 sur les mêmes questions et paramètres, gain et coût de recherche mesurés. Comparaison de bout en bout dans la campagne finale.
 ### E — Évaluation finale et rendu
 - [ ] E1 Thomas : campagne finale 200 essais, métriques et résultats bruts. Nils contrôle état final et pass^3.
 - [ ] E2 commun : analyser cinq échecs réels avec traces, causes et limites ; si moins de cinq, le signaler sans inventer.

@@ -1,0 +1,32 @@
+{
+  "protocol": {
+    "mode": "initial",
+    "llm": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "ollama_version": "0.40.21",
+      "temperature": 0.0,
+      "max_output_tokens": 1024,
+      "timeout_seconds": 60.0,
+      "reasoning": "ollama_default"
+    },
+    "sha256": {
+      "corpus.jsonl": "f84ffd8051e154eb821f00c8bc2d7a930242b152f3ade0ce12c64dd009e68f39",
+      "transactions.csv": "e745a92f01d6b10d18eb526a6bd2591bedd6087b0f2e6af57f527ecdd0dfc476",
+      "tests.jsonl": "aaa2e85f47dc7cda3a057e701f0c4e179286cfcf4be3d88c82b823280b77c146"
+    }
+  },
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "embedding_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "cache_policy": "Index FAISS et LLM préchauffés avant chaque campagne, index conservé en mémoire.",
+  "planned_trials": 120,
+  "complete": true,
+  "python": "3.12.15",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "dependencies": {
+    "openai": "2.54.0",
+    "faiss-cpu": "1.16.1",
+    "sentence-transformers": "5.7.0"
+  }
+}

@@ -1,0 +1,898 @@
+{
+  "queries": 20,
+  "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "dense": {
+    "recall_at_5": 0.975,
+    "mrr_at_5": 0.95
+  },
+  "reranked": {
+    "recall_at_5": 1.0,
+    "mrr_at_5": 1.0
+  },
+  "dense_avg_ms": 35.77494499622844,
+  "reranked_avg_ms": 1660.7621849980205,
+  "rankings": [
+    {
+      "scenario_id": "D01",
+      "relevant": [
+        "charges"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 32.791499979794025,
+      "reranked_ms": 1563.8592999894172,
+      "before": [
+        "charges",
+        "reste",
+        "budget-mensuel",
+        "irreguliers",
+        "epargne-solde",
+        "enveloppes",
+        "repartition",
+        "precaution",
+        "revue",
+        "annuelles",
+        "automatisation",
+        "achat"
+      ],
+      "after": [
+        "charges",
+        "reste",
+        "epargne-solde",
+        "budget-mensuel",
+        "precaution",
+        "repartition",
+        "enveloppes",
+        "annuelles",
+        "irreguliers",
+        "achat",
+        "revue",
+        "automatisation"
+      ]
+    },
+    {
+      "scenario_id": "D02",
+      "relevant": [
+        "budget-mensuel"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 29.518599971197546,
+      "reranked_ms": 1537.9244000068866,
+      "before": [
+        "budget-mensuel",
+        "irreguliers",
+        "revue",
+        "charges",
+        "annuelles",
+        "achat",
+        "automatisation",
+        "enveloppes",
+        "impulsions",
+        "abonnements",
+        "reste",
+        "repartition"
+      ],
+      "after": [
+        "budget-mensuel",
+        "irreguliers",
+        "charges",
+        "annuelles",
+        "revue",
+        "achat",
+        "reste",
+        "automatisation",
+        "abonnements",
+        "repartition",
+        "impulsions",
+        "enveloppes"
+      ]
+    },
+    {
+      "scenario_id": "D03",
+      "relevant": [
+        "repartition"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 35.17909999936819,
+      "reranked_ms": 1613.200199964922,
+      "before": [
+        "repartition",
+        "automatisation",
+        "irreguliers",
+        "revue",
+        "abonnements",
+        "reste",
+        "budget-mensuel",
+        "annuelles",
+        "epargne-solde",
+        "precaution",
+        "enveloppes",
+        "objectif"
+      ],
+      "after": [
+        "repartition",
+        "irreguliers",
+        "budget-mensuel",
+        "annuelles",
+        "reste",
+        "automatisation",
+        "revue",
+        "enveloppes",
+        "objectif",
+        "epargne-solde",
+        "precaution",
+        "abonnements"
+      ]
+    },
+    {
+      "scenario_id": "D04",
+      "relevant": [
+        "precaution"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 35.94800003338605,
+      "reranked_ms": 1647.9059999692254,
+      "before": [
+        "precaution",
+        "automatisation",
+        "epargne-solde",
+        "irreguliers",
+        "objectif",
+        "annuelles",
+        "repartition",
+        "reste",
+        "revue",
+        "abonnements",
+        "enveloppes",
+        "achat"
+      ],
+      "after": [
+        "precaution",
+        "epargne-solde",
+        "reste",
+        "objectif",
+        "automatisation",
+        "irreguliers",
+        "enveloppes",
+        "annuelles",
+        "abonnements",
+        "achat",
+        "repartition",
+        "revue"
+      ]
+    },
+    {
+      "scenario_id": "D05",
+      "relevant": [
+        "objectif"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 31.99499996844679,
+      "reranked_ms": 1605.1360000274144,
+      "before": [
+        "objectif",
+        "automatisation",
+        "epargne-solde",
+        "precaution",
+        "repartition",
+        "reste",
+        "irreguliers",
+        "achat",
+        "revue",
+        "abonnements",
+        "enveloppes",
+        "budget-mensuel"
+      ],
+      "after": [
+        "objectif",
+        "precaution",
+        "achat",
+        "epargne-solde",
+        "irreguliers",
+        "budget-mensuel",
+        "repartition",
+        "reste",
+        "automatisation",
+        "revue",
+        "enveloppes",
+        "abonnements"
+      ]
+    },
+    {
+      "scenario_id": "D06",
+      "relevant": [
+        "annuelles"
+      ],
+      "dense_metrics": [
+        1.0,
+        0.5
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 34.55550002399832,
+      "reranked_ms": 1666.1658000084572,
+      "before": [
+        "irreguliers",
+        "annuelles",
+        "budget-mensuel",
+        "revue",
+        "charges",
+        "precaution",
+        "enveloppes",
+        "automatisation",
+        "abonnements",
+        "achat",
+        "impulsions",
+        "epargne-solde"
+      ],
+      "after": [
+        "annuelles",
+        "irreguliers",
+        "budget-mensuel",
+        "charges",
+        "precaution",
+        "revue",
+        "automatisation",
+        "epargne-solde",
+        "enveloppes",
+        "impulsions",
+        "abonnements",
+        "achat"
+      ]
+    },
+    {
+      "scenario_id": "D07",
+      "relevant": [
+        "abonnements"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 31.224099977407604,
+      "reranked_ms": 1546.9475000281818,
+      "before": [
+        "abonnements",
+        "revue",
+        "enveloppes",
+        "irreguliers",
+        "reste",
+        "impulsions",
+        "automatisation",
+        "annuelles",
+        "repartition",
+        "charges",
+        "budget-mensuel",
+        "epargne-solde"
+      ],
+      "after": [
+        "abonnements",
+        "epargne-solde",
+        "annuelles",
+        "reste",
+        "enveloppes",
+        "repartition",
+        "charges",
+        "automatisation",
+        "irreguliers",
+        "revue",
+        "budget-mensuel",
+        "impulsions"
+      ]
+    },
+    {
+      "scenario_id": "D08",
+      "relevant": [
+        "charges"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 33.59719994477928,
+      "reranked_ms": 1556.0874000075273,
+      "before": [
+        "charges",
+        "irreguliers",
+        "enveloppes",
+        "budget-mensuel",
+        "annuelles",
+        "revue",
+        "precaution",
+        "epargne-solde",
+        "repartition",
+        "automatisation",
+        "reste",
+        "achat"
+      ],
+      "after": [
+        "charges",
+        "reste",
+        "irreguliers",
+        "precaution",
+        "enveloppes",
+        "repartition",
+        "achat",
+        "annuelles",
+        "epargne-solde",
+        "automatisation",
+        "budget-mensuel",
+        "revue"
+      ]
+    },
+    {
+      "scenario_id": "D09",
+      "relevant": [
+        "irreguliers"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 33.022699994035065,
+      "reranked_ms": 1552.5671999785118,
+      "before": [
+        "irreguliers",
+        "revue",
+        "budget-mensuel",
+        "charges",
+        "automatisation",
+        "annuelles",
+        "enveloppes",
+        "reste",
+        "abonnements",
+        "impulsions",
+        "repartition",
+        "precaution"
+      ],
+      "after": [
+        "irreguliers",
+        "budget-mensuel",
+        "revue",
+        "charges",
+        "automatisation",
+        "annuelles",
+        "reste",
+        "abonnements",
+        "repartition",
+        "precaution",
+        "impulsions",
+        "enveloppes"
+      ]
+    },
+    {
+      "scenario_id": "D10",
+      "relevant": [
+        "achat",
+        "objectif"
+      ],
+      "dense_metrics": [
+        0.5,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 31.99660003883764,
+      "reranked_ms": 1538.9346999581903,
+      "before": [
+        "achat",
+        "irreguliers",
+        "precaution",
+        "automatisation",
+        "epargne-solde",
+        "objectif",
+        "revue",
+        "annuelles",
+        "repartition",
+        "impulsions",
+        "reste",
+        "abonnements"
+      ],
+      "after": [
+        "achat",
+        "impulsions",
+        "objectif",
+        "precaution",
+        "irreguliers",
+        "automatisation",
+        "epargne-solde",
+        "revue",
+        "reste",
+        "annuelles",
+        "repartition",
+        "abonnements"
+      ]
+    },
+    {
+      "scenario_id": "D11",
+      "relevant": [
+        "revue"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 28.585699968971312,
+      "reranked_ms": 1542.0107000391,
+      "before": [
+        "revue",
+        "irreguliers",
+        "budget-mensuel",
+        "abonnements",
+        "automatisation",
+        "annuelles",
+        "charges",
+        "enveloppes",
+        "epargne-solde",
+        "impulsions",
+        "achat",
+        "precaution"
+      ],
+      "after": [
+        "revue",
+        "irreguliers",
+        "budget-mensuel",
+        "charges",
+        "epargne-solde",
+        "annuelles",
+        "abonnements",
+        "impulsions",
+        "achat",
+        "automatisation",
+        "enveloppes",
+        "precaution"
+      ]
+    },
+    {
+      "scenario_id": "D12",
+      "relevant": [
+        "enveloppes"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 34.37480004504323,
+      "reranked_ms": 1590.9012999618426,
+      "before": [
+        "enveloppes",
+        "repartition",
+        "revue",
+        "budget-mensuel",
+        "automatisation",
+        "irreguliers",
+        "epargne-solde",
+        "charges",
+        "annuelles",
+        "precaution",
+        "abonnements",
+        "impulsions"
+      ],
+      "after": [
+        "enveloppes",
+        "repartition",
+        "revue",
+        "automatisation",
+        "budget-mensuel",
+        "annuelles",
+        "irreguliers",
+        "charges",
+        "precaution",
+        "abonnements",
+        "epargne-solde",
+        "impulsions"
+      ]
+    },
+    {
+      "scenario_id": "D13",
+      "relevant": [
+        "reste"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 34.45670002838597,
+      "reranked_ms": 1699.6275000274181,
+      "before": [
+        "reste",
+        "charges",
+        "irreguliers",
+        "budget-mensuel",
+        "repartition",
+        "revue",
+        "automatisation",
+        "enveloppes",
+        "achat",
+        "epargne-solde",
+        "abonnements",
+        "annuelles"
+      ],
+      "after": [
+        "reste",
+        "repartition",
+        "irreguliers",
+        "enveloppes",
+        "epargne-solde",
+        "budget-mensuel",
+        "charges",
+        "annuelles",
+        "revue",
+        "achat",
+        "automatisation",
+        "abonnements"
+      ]
+    },
+    {
+      "scenario_id": "D14",
+      "relevant": [
+        "enveloppes"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 39.02830003062263,
+      "reranked_ms": 2186.0076999873854,
+      "before": [
+        "enveloppes",
+        "irreguliers",
+        "automatisation",
+        "revue",
+        "impulsions",
+        "abonnements",
+        "charges",
+        "epargne-solde",
+        "reste",
+        "repartition",
+        "budget-mensuel",
+        "annuelles"
+      ],
+      "after": [
+        "enveloppes",
+        "impulsions",
+        "revue",
+        "reste",
+        "automatisation",
+        "repartition",
+        "abonnements",
+        "charges",
+        "annuelles",
+        "irreguliers",
+        "epargne-solde",
+        "budget-mensuel"
+      ]
+    },
+    {
+      "scenario_id": "D15",
+      "relevant": [
+        "precaution"
+      ],
+      "dense_metrics": [
+        1.0,
+        0.5
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 43.822100036777556,
+      "reranked_ms": 1941.8843999737874,
+      "before": [
+        "irreguliers",
+        "precaution",
+        "charges",
+        "budget-mensuel",
+        "revue",
+        "impulsions",
+        "automatisation",
+        "enveloppes",
+        "annuelles",
+        "epargne-solde",
+        "repartition",
+        "abonnements"
+      ],
+      "after": [
+        "precaution",
+        "irreguliers",
+        "charges",
+        "automatisation",
+        "revue",
+        "impulsions",
+        "budget-mensuel",
+        "annuelles",
+        "enveloppes",
+        "repartition",
+        "abonnements",
+        "epargne-solde"
+      ]
+    },
+    {
+      "scenario_id": "D16",
+      "relevant": [
+        "impulsions"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 43.55909995501861,
+      "reranked_ms": 1821.4901000028476,
+      "before": [
+        "impulsions",
+        "irreguliers",
+        "revue",
+        "enveloppes",
+        "achat",
+        "budget-mensuel",
+        "charges",
+        "automatisation",
+        "precaution",
+        "repartition",
+        "abonnements",
+        "reste"
+      ],
+      "after": [
+        "impulsions",
+        "precaution",
+        "automatisation",
+        "irreguliers",
+        "achat",
+        "revue",
+        "abonnements",
+        "charges",
+        "budget-mensuel",
+        "reste",
+        "repartition",
+        "enveloppes"
+      ]
+    },
+    {
+      "scenario_id": "D17",
+      "relevant": [
+        "budget-mensuel"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 45.40829994948581,
+      "reranked_ms": 1880.4685000213794,
+      "before": [
+        "budget-mensuel",
+        "epargne-solde",
+        "reste",
+        "revue",
+        "charges",
+        "irreguliers",
+        "enveloppes",
+        "repartition",
+        "impulsions",
+        "annuelles",
+        "achat",
+        "automatisation"
+      ],
+      "after": [
+        "budget-mensuel",
+        "epargne-solde",
+        "reste",
+        "charges",
+        "irreguliers",
+        "achat",
+        "repartition",
+        "revue",
+        "annuelles",
+        "automatisation",
+        "enveloppes",
+        "impulsions"
+      ]
+    },
+    {
+      "scenario_id": "D18",
+      "relevant": [
+        "automatisation"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 45.91320001054555,
+      "reranked_ms": 1644.7083000093699,
+      "before": [
+        "automatisation",
+        "irreguliers",
+        "epargne-solde",
+        "revue",
+        "precaution",
+        "budget-mensuel",
+        "annuelles",
+        "objectif",
+        "repartition",
+        "impulsions",
+        "reste",
+        "charges"
+      ],
+      "after": [
+        "automatisation",
+        "objectif",
+        "epargne-solde",
+        "budget-mensuel",
+        "irreguliers",
+        "precaution",
+        "annuelles",
+        "revue",
+        "reste",
+        "impulsions",
+        "repartition",
+        "charges"
+      ]
+    },
+    {
+      "scenario_id": "D19",
+      "relevant": [
+        "revue"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 32.670299988240004,
+      "reranked_ms": 1526.7657000222243,
+      "before": [
+        "revue",
+        "budget-mensuel",
+        "irreguliers",
+        "charges",
+        "enveloppes",
+        "abonnements",
+        "automatisation",
+        "annuelles",
+        "precaution",
+        "impulsions",
+        "repartition",
+        "epargne-solde"
+      ],
+      "after": [
+        "revue",
+        "irreguliers",
+        "budget-mensuel",
+        "automatisation",
+        "impulsions",
+        "charges",
+        "annuelles",
+        "abonnements",
+        "precaution",
+        "repartition",
+        "enveloppes",
+        "epargne-solde"
+      ]
+    },
+    {
+      "scenario_id": "D20",
+      "relevant": [
+        "epargne-solde"
+      ],
+      "dense_metrics": [
+        1.0,
+        1.0
+      ],
+      "reranked_metrics": [
+        1.0,
+        1.0
+      ],
+      "dense_ms": 37.85209998022765,
+      "reranked_ms": 1552.650999976322,
+      "before": [
+        "epargne-solde",
+        "precaution",
+        "reste",
+        "budget-mensuel",
+        "automatisation",
+        "repartition",
+        "objectif",
+        "enveloppes",
+        "charges",
+        "irreguliers",
+        "annuelles",
+        "achat"
+      ],
+      "after": [
+        "epargne-solde",
+        "precaution",
+        "reste",
+        "repartition",
+        "budget-mensuel",
+        "charges",
+        "irreguliers",
+        "annuelles",
+        "automatisation",
+        "objectif",
+        "achat",
+        "enveloppes"
+      ]
+    }
+  ]
+}

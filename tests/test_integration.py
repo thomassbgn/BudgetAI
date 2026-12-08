@@ -128,7 +128,7 @@ def test_streamlit_chat_confirmation_reset_and_level_isolation(monkeypatch):
     import llm
     import rag
 
-    def retrieve(query, k, rerank):
+    def retrieve(query, k=5, rerank=False):
         rank = {"doc_id": "budget", "chunk_id": "budget-1", "rank": 1, "score": 0.8}
         return {"passages": [{**rank, "text": "Suivre ses dépenses."}],
                 "before_rerank": [rank], "after_rerank": [rank]}
@@ -139,7 +139,7 @@ def test_streamlit_chat_confirmation_reset_and_level_isolation(monkeypatch):
             amount = int(message.split()[-1])
             return {**_reply("", calls=[("save_savings_goal", {"label": "Vacances", "monthly_amount_cents": amount})]),
                     "finish_reason": "tool_calls"}
-        citations = ["budget-1"] if any("Passages documentaires" in turn["content"] for turn in messages) else []
+        citations = ["budget-1"] if any("budget-1" in turn["content"] for turn in messages) else []
         return {**_reply("Réponse budgétaire simulée", citations), "finish_reason": "stop"}
 
     run = main.run

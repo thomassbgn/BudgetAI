@@ -133,7 +133,8 @@ def test_reproduction_from_raw_annotations_includes_errors_and_ignores_repeat_fo
     assert json.loads((tmp_path / "annotations.jsonl").read_text(encoding="utf-8"))["facts_ok"] is True
 
 
-def test_cli_blocks_real_campaign_before_integration(tmp_path, capsys):
+def test_cli_blocks_real_campaign_before_integration(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(main, "AVAILABLE_LEVELS", (0, 1))
     with pytest.raises(SystemExit) as caught:
         evaluation.cli(["--run", "--results", str(tmp_path)])
     assert caught.value.code == 2
