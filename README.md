@@ -31,11 +31,11 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Le modèle commun retenu pour les quatre niveaux est Qwen3 4B. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
+Le modèle commun retenu est Qwen3 4B Instruct 2507. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b-instruct-2507-q4_K_M`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
 
 ```dotenv
 LLM_API_KEY=ollama
-LLM_MODEL=qwen3:4b
+LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M
 LLM_BASE_URL=http://127.0.0.1:11434/v1
 ```
 
@@ -47,4 +47,10 @@ Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\A
 
 `python eval.py` reproduit le tableau à partir des fichiers bruts et annotations dans `results/`. Les compteurs de couverture indiquent combien d’essais ou d’affirmations ont été annotés. Un résultat inconnu est laissé vide dans le CSV. Chaque ligne d’`annotations.jsonl` identifie un essai par `scenario_id`, `level` et `attempt`. `facts_ok` valide les faits attendus et leur attribution. `numeric_ok` peut trancher une formulation numérique équivalente, par exemple une baisse exprimée avec un montant positif. Pour la fidélité, `claims_total` et `claims_supported` comptent les affirmations documentaires vérifiables et celles étayées par les passages cités. Les statuts, les citations, les outils et les écritures sont vérifiés séparément par le code.
 
-Après l’intégration, `python eval.py --run --initial --protocol chemin/protocole.json --confirm-protocol` couvre les 40 scénarios aux niveaux 0 à 2. La mesure finale utilise la même commande sans `--initial`, sur accord commun, pour 200 essais. Le protocole approuvé contient `mode` (`initial` ou `final`), `llm` (`model`, `model_digest`, `ollama_version`, `temperature`, `max_output_tokens`, `timeout_seconds`, `reasoning`) et `sha256` (empreintes de `corpus.jsonl`, `transactions.csv` et `tests.jsonl`). Le code vérifie ces valeurs avant les appels. `--results` permet de choisir un dossier neuf pour isoler les sorties de chaque mesure.
+`python eval.py --results results/initial` reproduit le tableau des 120 essais N0–N2. La mesure finale comporte 200 essais. Le protocole approuvé contient `mode` (`initial` ou `final`), `llm` (`model`, `model_digest`, `ollama_version`, `temperature`, `max_output_tokens`, `timeout_seconds`, `reasoning`), `sha256` (empreintes de `corpus.jsonl`, `transactions.csv` et `tests.jsonl`) et, pour la finale, `reranker` (`model`, `revision`). Le code vérifie ces valeurs avant les appels. Pour une nouvelle exécution, ajoutez `--run --protocol chemin/protocole.json --confirm-protocol`, `--initial` pour la mesure initiale et `--results` avec un dossier neuf.
+
+## Livrables
+
+- [Rapport comparatif (PDF, 3 pages)](output/pdf/BudgetAI-rapport.pdf)
+- [Démonstration commentée (MP4, 3 min 10 s)](output/video/BudgetAI-demonstration.mp4), à partir des réponses et traces enregistrées pendant la campagne.
+- [Métriques finales (CSV)](results/metrics.csv) et [analyse de cinq échecs (JSON)](results/failure-analysis.json)

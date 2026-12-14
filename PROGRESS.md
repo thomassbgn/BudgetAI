@@ -115,3 +115,37 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 - Les conflits de `main.py`, `PROGRESS.md` et `tests.jsonl` sont résolus. Les 40 scénarios comprennent les 15 lignes de Nils à l’identique. Le routeur garde le contexte typé des niveaux 0 et 1 et accepte le dictionnaire utilisé par Streamlit. Pour l’agent, les adaptateurs transmettent les passages au format attendu et normalisent les appels d’outils précédents pour le client LLM.
 - Tests hors réseau après résolution. `python -m pytest -q tests/test_agent.py tests/test_integration.py tests/test_tools.py tests/test_llm.py tests/test_rag.py tests/test_eval.py tests/test_contracts.py` : 68 réussites. `pytest -q` : 72 réussites. Un test de raccordement vérifie l’aller-retour d’un résultat d’outil entre l’agent et le client avec un LLM simulé et la base SQLite de test.
 - La PR nº 4 est préparée pour la revue de Nils. L’évaluation en contexte typé au niveau 2, la validation Ollama de bout en bout et le choix du reranking restent en C1/C2 et D1. Aucune campagne n’a été lancée.
+
+## 8 décembre 2026 — Intégration C1
+
+- Les PR nº 2 et nº 4 sont fusionnées. `thomas/llm-rag` a été synchronisée avec `main` (`a9277c0`). Streamlit et `eval.py` utilisent le même `RunContext` et `main.run` aux niveaux 0 à 2. Les tris, les résultats d’outil et la décision sont normalisés pour l’évaluateur. Les limites de l’agent et du client utilisent le même plafond de 1 024 tokens de sortie.
+- Qwen3 4B initial a tronqué les demandes métier M01, M07 et M08 avant tout outil. Le profil de mesure garde un Qwen3 4B local et utilise la variante Instruct 2507 Q4_K_M pour les quatre niveaux. `results/initial/protocol.json` fixe le modèle, les paramètres et les empreintes des trois jeux de données.
+- Tests réels Ollama. N0 et N1 ont répondu à D01, N1 s’est abstenu sur U02. En N2, M07 et M08 ont calculé le solde de 529,21 € et attendu une décision. M07 a enregistré une seule ligne à 200 € par mois après accord. M08 a laissé la base intacte après l’annulation.
+- Tests hors réseau : 68 ciblés, 72 dans la suite complète, `pip check` sans conflit. C1 validée. La mesure initiale sauvegarde chaque essai et sa trace pendant l’exécution.
+
+## 8 décembre 2026 — Mesure initiale C2
+
+- `python eval.py --run --initial --protocol results/initial/protocol.json --confirm-protocol --results results/initial` : 120 essais réels terminés, annotés et reproductibles dans `results/initial/metrics.csv`. Exactitude N0 42,5 %, N1 62,5 %, N2 10 %. Le N2 réussit trois tâches métier sur dix, avec 23 erreurs techniques sur 40. Confirmations M07/M08 conformes aux écritures attendues.
+- Rappel@5 dense de 97,5 % et MRR@5 de 95 %. D10 perd `objectif` au rang 6. D06 et D15 reçoivent leur fiche pertinente au rang 2. Les erreurs d’outil et de format du N2 sont traitées séparément du reclassement.
+
+## 8 décembre 2026 — Reranking D1 et comparaison D2
+
+- CrossEncoder mMARCO multilingue `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` sur CPU, révision `1427fd652930e4ba29e8149678df786c240d8825`. Il reclasse les 12 candidats denses pour transmettre les 5 premiers au niveau 3. Les 73 tests passent.
+- Sur les 20 questions documentaires, le pilote à index chaud (`results/rerank-pilot.json`) donne un Recall@5 de 97,5 % → 100 % et un MRR@5 de 95 % → 100 %. `objectif` remonte du rang 6 au rang 3 sur D10. D06 et D15 remontent leur source principale du rang 2 au rang 1. Durée moyenne de recherche 36 ms en dense et 1 661 ms avec reranking sur ce pilote.
+- Correction commune N2/N3 à la suite de C2. Les questions de méthode passent par le parcours documentaire et les demandes de calcul, de consultation ou d’action activent les outils. Les deux niveaux utilisent la même règle, les mêmes limites et le même agent. Le comparatif final ne varie que sur le classement des passages.
+- Essai Ollama sur le même D10 aux niveaux 2 et 3, avec citation `achat:1` dans les deux cas. N3 s’abstient sur U02 et enregistre l’objectif M07 à 200 € une seule fois après confirmation. Quatre essais et leurs traces dans `results/rerank-ollama-pilot.jsonl`.
+
+## 8 décembre 2026 — Campagne finale et rendu
+
+- `python eval.py --run --protocol results/protocol.json --confirm-protocol` a terminé les 200 essais Ollama (40/40/60/60). Le protocole verrouille les empreintes des données, du modèle et la révision du reranker. Les réponses brutes, les 232 traces, les annotations et la configuration sont dans `results/`.
+- `python eval.py` régénère `results/metrics.csv` avec 40 cas notés par niveau. Exactitude N0–N3 de 42,5 %, 62,5 %, 45 % et 47,5 %. Entre N2 et N3, rappel@5 de 97,5 % à 100 %, MRR@5 de 95 % à 100 %, succès métier et pass³ de 30 % à 40 %. La latence moyenne passe de 33,92 s à 43,17 s. Les six écritures SQLite suivent chacune une confirmation avec les arguments de l’action en attente.
+- `results/failure-analysis.json` documente cinq échecs avec leurs traces et leur effet observable. Le [rapport PDF](output/pdf/BudgetAI-rapport.pdf) compte trois pages. La [vidéo](output/video/BudgetAI-demonstration.mp4) dure 3 min 10 s et rejoue quatre cas enregistrés avec narration, de la citation à l’écriture confirmée.
+- `python -m pytest -q` : 73 tests réussis. Dans un clone propre avec l’environnement Python 3.12 existant, `python -m pytest -q --basetemp <dossier-dédié>` donne aussi 73 réussites. `python -m pip check` valide les dépendances, `python eval.py` régénère le même CSV et le point de contrôle Streamlit répond HTTP 200. Le contrôle des fichiers suivis ne relève aucun motif de secret connu.
+- Les trois fichiers d’entrée conservent les fins de ligne de la campagne à l’extraction Git, y compris si `core.autocrlf` est désactivé. Les empreintes du protocole restent inchangées. PDF relu page par page, vidéo vérifiée visuellement et flux H.264/AAC décodés intégralement.
+- Reste la revue de Nils sur l’état final et le pass³, puis la revue commune des livrables et la fusion.
+
+## 14 décembre 2026 — Calcul du budget dans Streamlit
+
+- La trace d’une demande de totaux personnels au niveau 2 montrait deux réponses du modèle sans appel SQLite, puis une abstention fondée sur les fiches documentaires. Aux niveaux 2 et 3, l’agent relance une fois `calculate_budget` si une demande de totaux personnels avec une période reçoit une réponse sans calcul, sauf si le modèle demande une précision.
+- Pour la formulation qui demande les quatre indicateurs d’un seul mois nommé, l’agent peut appeler directement `calculate_budget` si le modèle omet l’appel. Un essai Ollama au niveau 2 avec une abstention dans l’historique a renvoyé les revenus, les dépenses, le solde et le taux attendus, avec un appel SQLite réussi dans la trace.
+- Les tests de régression couvrent la relance et le calcul direct. `python -m pytest -q` donne 75 réussites.

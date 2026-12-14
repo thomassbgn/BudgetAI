@@ -16,6 +16,8 @@ from main import Passage, RankedChunk, RETRIEVAL_CANDIDATES, RETRIEVAL_K, Retrie
 CORPUS_PATH = Path(__file__).parent / "data" / "corpus.jsonl"
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 EMBEDDING_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+RERANKER_MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+RERANKER_REVISION = "1427fd652930e4ba29e8149678df786c240d8825"
 CHUNK_WORDS = 200
 CHUNK_OVERLAP = 30
 
@@ -65,9 +67,11 @@ def _chunks(documents: Sequence[Document]) -> list[Chunk]:
 
 
 class DenseIndex:
-    def __init__(self, documents: Sequence[Document], encode: Callable[[list[str]], ArrayLike]):
+    def __init__(self, documents: Sequence[Document], encode: Callable[[list[str]], ArrayLike],
+                 score_pairs: Callable[[list[tuple[str, str]]], ArrayLike] | None = None):
         self.chunks = _chunks(documents)
         self.encode = encode
+        self.score_pairs = score_pairs
         self.index = None
         if self.chunks:
             vectors = self._encode([f"passage: {chunk['text']}" for chunk in self.chunks])
@@ -83,8 +87,6 @@ class DenseIndex:
         return vectors
 
     def retrieve(self, query: str, k: int = RETRIEVAL_K, rerank: bool = False) -> Retrieval:
-        if rerank:
-            raise NotImplementedError("Le reranking sera décidé après la mesure initiale.")
         if type(k) is not int or k < 1:
             raise ValueError("k doit être un entier positif.")
         if not query.strip() or self.index is None:
@@ -96,15 +98,38 @@ class DenseIndex:
         count = min(max(k, RETRIEVAL_CANDIDATES), len(self.chunks))
         scores, indices = self.index.search(vector, count)
         ranking: list[RankedChunk] = []
-        passages: list[Passage] = []
+        texts = {}
         for rank, (score, index) in enumerate(zip(scores[0], indices[0], strict=True), start=1):
             chunk = self.chunks[index]
             item: RankedChunk = {"doc_id": chunk["doc_id"], "chunk_id": chunk["chunk_id"],
                                  "rank": rank, "score": float(score)}
             ranking.append(item)
-            if rank <= k:
-                passages.append({**item, "text": chunk["text"]})
-        return {"passages": passages, "before_rerank": ranking, "after_rerank": ranking.copy()}
+            texts[item["chunk_id"]] = chunk["text"]
+        after = ranking.copy()
+        if rerank:
+            if self.score_pairs is None:
+                raise ValueError("Aucun reranker configuré pour cet index.")
+            pairs = [(query, texts[item["chunk_id"]]) for item in ranking]
+            pair_scores = np.asarray(self.score_pairs(pairs), dtype=np.float64)
+            if pair_scores.shape != (count,) or not np.isfinite(pair_scores).all():
+                raise ValueError("Scores de reclassement invalides.")
+            ordered = sorted(zip(ranking, pair_scores, strict=True), key=lambda pair: -pair[1])
+            after = [{**item, "rank": rank, "score": float(score)}
+                     for rank, (item, score) in enumerate(ordered, start=1)]
+        passages: list[Passage] = [{**item, "text": texts[item["chunk_id"]]} for item in after[:k]]
+        return {"passages": passages, "before_rerank": ranking, "after_rerank": after}
+
+
+@lru_cache(maxsize=1)
+def _reranker():
+    from sentence_transformers import CrossEncoder
+
+    return CrossEncoder(RERANKER_MODEL, revision=RERANKER_REVISION, device="cpu",
+                        max_length=384, trust_remote_code=False)
+
+
+def _score_pairs(pairs):
+    return _reranker().predict(pairs, show_progress_bar=False)
 
 
 @lru_cache(maxsize=1)
@@ -112,10 +137,8 @@ def _default_index() -> DenseIndex:
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(EMBEDDING_MODEL, revision=EMBEDDING_REVISION, device="cpu", trust_remote_code=False)
-    return DenseIndex(load_corpus(), model.encode)
+    return DenseIndex(load_corpus(), model.encode, _score_pairs)
 
 
 def retrieve(query: str, k: int = RETRIEVAL_K, rerank: bool = False) -> Retrieval:
-    if rerank:
-        raise NotImplementedError("Le reranking sera décidé après la mesure initiale.")
-    return _default_index().retrieve(query, k=k)
+    return _default_index().retrieve(query, k=k, rerank=rerank)

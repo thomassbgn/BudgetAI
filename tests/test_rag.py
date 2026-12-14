@@ -28,8 +28,33 @@ def test_real_faiss_index_uses_normalized_embeddings_and_e5_prefixes():
     passage, = result["passages"]
     assert passage["chunk_id"] == "fixed:1" and passage["score"] == pytest.approx(1.0)
     assert index.retrieve(" ") == {"passages": [], "before_rerank": [], "after_rerank": []}
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError, match="Aucun reranker"):
         index.retrieve("loyer", rerank=True)
+
+
+def test_rerank_preserves_dense_candidates_and_uses_cross_encoder_order():
+    documents = [
+        {"doc_id": f"doc-{i}", "title": str(i), "text": f"Passage {i}.", "provenance": "Test"}
+        for i in range(15)
+    ]
+
+    def encode(texts):
+        return [[1.0, float(i + 1)] for i, _ in enumerate(texts)]
+
+    pairs_seen = []
+
+    def score(pairs):
+        pairs_seen.extend(pairs)
+        return list(range(len(pairs)))
+
+    index = rag.DenseIndex(documents, encode, score)
+    baseline = index.retrieve("question")
+    reranked = index.retrieve("question", rerank=True)
+    assert baseline["before_rerank"] == reranked["before_rerank"]
+    assert len(pairs_seen) == 12 and len(reranked["passages"]) == 5
+    assert [item["chunk_id"] for item in reranked["after_rerank"]] == [
+        item["chunk_id"] for item in reversed(baseline["before_rerank"])
+    ]
 
 
 def test_corpus_has_15_original_fiches_and_stable_unique_chunks():

@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from contextlib import closing
+from contextlib import ExitStack, closing
 from copy import deepcopy
 import csv
 from datetime import date
@@ -333,7 +333,13 @@ def _report(scenarios, directory):
     notes_path = directory / "annotations.jsonl"
     annotations = read_jsonl(notes_path) if notes_path.exists() else []
     table = summarize(scenarios, rows, annotations)
-    if (len(rows) != 200 or any(row["scored_exactness"] != 40 for row in table)
+    config_path = directory / "configuration.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
+    if config.get("protocol", {}).get("mode") == "initial":
+        print("Mesure initiale N0–N2. La campagne finale inclut N3 et les répétitions.")
+        if not config.get("complete") or any(row["scored_exactness"] != 40 for row in table[:3]):
+            print("Résultats provisoires : essais ou annotations incomplets.")
+    elif (len(rows) != 200 or any(row["scored_exactness"] != 40 for row in table)
             or any(row["pass_at_3"] is None for row in table[2:])):
         print("Résultats provisoires : essais ou annotations incomplets.")
     output = directory / "metrics.csv"
@@ -351,7 +357,8 @@ def _run_campaign(scenarios, options):
     if not options.confirm_protocol or options.protocol is None:
         raise ValueError("Un protocole commun approuvé est requis (--protocol et --confirm-protocol).")
     from llm import _settings
-    from rag import CORPUS_PATH, EMBEDDING_MODEL, EMBEDDING_REVISION, _default_index
+    from rag import (CORPUS_PATH, EMBEDDING_MODEL, EMBEDDING_REVISION, RERANKER_MODEL, RERANKER_REVISION,
+                     _default_index)
     from tools import CSV_PATH, new_database
 
     destination = options.results
@@ -372,27 +379,42 @@ def _run_campaign(scenarios, options):
                 "temperature": main.LLM_TEMPERATURE, "max_output_tokens": main.MAX_OUTPUT_TOKENS,
                 "timeout_seconds": main.LLM_TIMEOUT_SECONDS, "reasoning": "ollama_default"}
     hashes = {path.name: sha256(path.read_bytes()).hexdigest() for path in (CORPUS_PATH, CSV_PATH, options.scenarios)}
+    reranker = None if options.initial else {"model": RERANKER_MODEL, "revision": RERANKER_REVISION}
     if (settings["model_digest"] != main.LLM_MODEL_DIGEST or protocol.get("llm") != settings or protocol.get("sha256") != hashes
-            or protocol.get("mode") != ("initial" if options.initial else "final")):
+            or protocol.get("mode") != ("initial" if options.initial else "final") or protocol.get("reranker") != reranker):
         raise ValueError("Le modèle, les paramètres, les fichiers ou le type de campagne diffèrent du protocole.")
-    _default_index()
+    index = _default_index()
+    if not options.initial:
+        index.retrieve("Préparer un budget mensuel", rerank=True)
     from llm import generate
 
     warmup = generate([{"role": "user", "content": "Réponds uniquement par le mot BudgetAI."}])
     if warmup["finish_reason"] != "stop":
         raise ValueError("Le préchauffage du LLM n'a pas produit de réponse complète.")
-    rows = [run_attempt(level, scenario, attempt, service=main.run, new_database=new_database)
-            for level, scenario, attempt in campaign_plan(scenarios, initial=options.initial)]
+    plan = list(campaign_plan(scenarios, initial=options.initial))
     destination.mkdir(parents=True, exist_ok=True)
-    for level in sorted(levels):
-        _write_jsonl(destination / f"raw_level_{level}.jsonl", (row for row in rows if row["level"] == level))
-    _write_jsonl(destination / "traces.jsonl", (turn["result"]["trace"] for row in rows for turn in row["turns"]))
     _write_jsonl(destination / "annotations.jsonl", [])
     metadata = {"protocol": protocol, "embedding_model": EMBEDDING_MODEL, "embedding_revision": EMBEDDING_REVISION,
                 "cache_policy": "Index FAISS et LLM préchauffés avant chaque campagne, index conservé en mémoire.",
+                "reranker": reranker,
+                "planned_trials": len(plan), "complete": False,
                 "python": platform.python_version(), "platform": platform.platform(), "processor": platform.processor(),
                 "dependencies": {name: version(name) for name in ("openai", "faiss-cpu", "sentence-transformers")}}
-    (destination / "configuration.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    configuration = destination / "configuration.json"
+    configuration.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with ExitStack() as stack:
+        outputs = {level: stack.enter_context((destination / f"raw_level_{level}.jsonl").open(
+            "x", encoding="utf-8", newline="\n", buffering=1)) for level in sorted(levels)}
+        traces = stack.enter_context((destination / "traces.jsonl").open(
+            "x", encoding="utf-8", newline="\n", buffering=1))
+        for index, (level, scenario, attempt) in enumerate(plan, 1):
+            row = run_attempt(level, scenario, attempt, service=main.run, new_database=new_database)
+            for turn in row["turns"]:
+                traces.write(json.dumps(turn["result"]["trace"], ensure_ascii=False, allow_nan=False) + "\n")
+            outputs[level].write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+            print(f"[{index}/{len(plan)}] N{level} {scenario['id']} essai {attempt}", flush=True)
+    metadata["complete"] = True
+    configuration.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def cli(argv=None):

@@ -1,0 +1,5 @@
+level,first_attempts,scored_exactness,recall_at_5,mrr_at_5,recall_after_at_5,mrr_after_at_5,exact,abstained_correctly,task_success,scored_abstentions,scored_tasks,fidelity,verified_claims,pass_at_3,unjustified_abstentions,technical_errors,turns,tokens_input_avg,tokens_output_avg,tokens_input_known,tokens_output_known,latency_ms_avg
+0,40,40,,,,,0.425,0.6,,5,0,,0,,0,0,44,120.52272727272727,55.52272727272727,44,44,1079.1096136368155
+1,40,40,0.975,0.95,0.975,0.95,0.625,1,,5,0,1.0,52,,0,1,44,1558.1136363636363,74.25,44,44,14696.324559090002
+2,40,40,0.975,0.95,0.975,0.95,0.1,0,0.3,5,10,0.7758620689655172,58,,0,23,44,5252.886363636364,221.25,44,44,47446.34122727273
+3,0,0,,,,,,,,0,0,,0,,0,0,0,,,0,0,

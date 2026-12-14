@@ -69,27 +69,27 @@ Confirmation : conserver une action en attente avec arguments exacts dans l'éta
 
 ## 5. Tâches et critères d'acceptation
 ### A — Fondation commune
-- [ ] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
-- [ ] A2 Thomas + Nils : figer contrats, modèle, format trace et fixtures. Qwen3 4B retenu. Alignement des interfaces avec la PR nº 2 et validation du profil de bout en bout à effectuer.
-- [ ] A3 commun : préparer les 40 scénarios dès le départ, annoter documents et résultats attendus indépendamment du code. IDs uniques, 20/5/10/5. Figer corpus/CSV/oracles avant campagne finale.
+- [x] A1 Thomas : repo, dépendances, README minimal, env, gitignore. Installation sur les deux machines, aucun secret.
+- [x] A2 Thomas + Nils : contrats, modèle commun Qwen3 4B Instruct 2507, traces et fixtures validés sur N0–N2.
+- [x] A3 commun : 40 scénarios annotés, IDs uniques et répartition 20/5/10/5. Empreintes du corpus, du CSV et des scénarios enregistrées dans le protocole.
 ### B — Développement parallèle
 - [x] T1 Thomas (A2) : corpus, LLM et niveau 0. Test : aucune donnée RAG/DB transmise en N0.
 - [x] T2 Thomas (T1) : embeddings, FAISS, niveau 1, citations et abstention. Test : IDs valides, question couverte et absente, pas de citation inventée.
 - [x] T3 Thomas (A3) : eval.py, métriques, traces et règles de notation. Test : Recall/MRR sur classement connu et pass^3 sur résultats jouets.
-- [ ] N1 Nils (A2) : CSV, SQLite, quatre outils et schémas JSON. Test : 100 lignes, totaux exacts, erreurs de paramètres.
-- [ ] N2 Nils (N1) : boucle agent et confirmation. Test : appels multiples, erreurs, plafond étapes/tokens, aucune écriture avant accord, une seule après, zéro après annulation.
-- [ ] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
+- [x] N1 Nils (A2) : CSV, SQLite, quatre outils et schémas JSON. Test : 100 lignes, totaux exacts, erreurs de paramètres.
+- [x] N2 Nils (N1) : boucle agent et confirmation. Test : appels multiples, erreurs, plafond étapes/tokens, aucune écriture avant accord, une seule après, zéro après annulation.
+- [x] N3 Nils (A2) : Streamlit sur service mocké. Test : choix niveau, chat, citations, coûts, trace, confirmation/annulation.
 ### C — Intégration et mesure initiale
-- [ ] C1 commun (T2,N2,N3) : brancher main.run, vérifier N0–N2, isolation des niveaux, tests bout en bout.
-- [ ] C2 Thomas (T3,C1) : première mesure sur les 40 cas, identifier défauts du RAG N2. Nils vérifie les oracles métier et les confirmations.
+- [x] C1 commun (T2,N2,N3) : `main.run` commun à Streamlit et à `eval.py`, N0–N2 vérifiés et isolation testée.
+- [x] C2 Thomas (T3,C1) : première mesure sur les 40 cas aux niveaux 0 à 2, traces et oracles métier vérifiés.
 ### D — Extension unique
-- [ ] D1 Thomas (C2) : reranker top 10–15 vers top 5 ; mêmes embeddings et agent. Tester classement, temps CPU, citations. Nils branche le niveau 3 dans l'interface.
-- [ ] D2 commun : comparer N2/N3 sur mêmes questions et paramètres ; expliquer gain ou absence de gain et coût.
+- [x] D1 Thomas (C2) : reranker top 12 vers top 5, mêmes embeddings et agent. Classement, CPU, interface et citations vérifiés.
+- [x] D2 commun : pilote N2/N3 sur les mêmes questions et paramètres, gain et coût de recherche mesurés. Comparaison de bout en bout dans la campagne finale.
 ### E — Évaluation finale et rendu
-- [ ] E1 Thomas : campagne finale 200 essais, métriques et résultats bruts. Nils contrôle état final et pass^3.
-- [ ] E2 commun : analyser cinq échecs réels avec traces, causes et limites ; si moins de cinq, le signaler sans inventer.
-- [ ] E3 Thomas : rapport architecture/RAG/mesures ; Nils : agent/confirmation/limites ; fusion 4 pages max.
-- [ ] E4 Nils : vidéo 3–5 min ; Thomas relit. Clone propre, pytest, UI, eval.py, contrôle secrets et livrables ensemble.
+- [ ] E1 Thomas : 200 essais, métriques et résultats bruts disponibles. Relecture de l’état final et du pass^3 par Nils à faire.
+- [x] E2 commun : cinq échecs réels analysés avec traces, causes et limites.
+- [ ] E3 Thomas : rapport de trois pages avec architecture, RAG, mesures, agent, confirmation et limites. Revue commune à faire.
+- [ ] E4 Nils : vidéo de 3 min 10 s disponible. Clone propre, pytest, UI, eval.py et contrôle des secrets vérifiés. Revue commune des livrables à faire.
 
 ## 6. Évaluation : scénarios à préparer dès A03
 Chaque ligne tests.jsonl : id, group, turns (messages et éventuelle confirmation/annulation simulée), reference_date, relevant_doc_ids, expected_facts, expected_numeric_values, expected_status_by_level, expected_tool_constraints, expected_db_delta, rubric. Les oracles restent hors contexte du modèle. Date de référence proposée : 2026-11-30. Les 40 scénarios sont assemblés dans `tests.jsonl` avec leurs références documentaires et leurs attendus. La revue commune précède le gel du corpus, du CSV et des oracles pour la campagne.
@@ -129,12 +129,12 @@ Une page Streamlit : sélecteur 0–3, chat, citations, statut, trace dépliable
 Rapport PDF 4 pages maximum : cas d'usage/architecture, choix justifiés/protocole, tableau, cinq échecs/limites/coûts. Vidéo 3–5 min : question réussie, abstention, tâche multi-étapes avec trace, action confirmée.
 
 ## 9. Validation finale
-- [ ] Quatre niveaux disponibles dans UI et eval, même modèle, isolation vérifiée.
-- [ ] Corpus sourcé, découpage et embeddings justifiés, CSV fictif figé.
-- [ ] Quatre schémas JSON, boucle bornée étapes/tokens, erreurs renvoyées, confirmation contrôlée par Python.
-- [ ] 40 scénarios, 200 essais, métriques et traces, comparaison N2/N3, cinq échecs analysés.
-- [ ] README, requirements, .env.example, aucun secret, pytest vert, python eval.py reproduit tableau.
-- [ ] Rapport et vidéo conformes.
+- [x] Quatre niveaux disponibles dans UI et eval, même modèle, isolation vérifiée.
+- [x] Corpus sourcé, découpage et embeddings justifiés, CSV fictif figé.
+- [x] Quatre schémas JSON, boucle bornée étapes/tokens, erreurs renvoyées, confirmation contrôlée par Python.
+- [x] 40 scénarios, 200 essais, métriques et traces, comparaison N2/N3, cinq échecs analysés.
+- [x] README, requirements, .env.example, aucun secret relevé, pytest vert, python eval.py reproduit tableau.
+- [x] Rapport et vidéo vérifiés sur les critères de format et de contenu.
 
 ## 10. Hors périmètre
 Authentification, banque réelle, paiement, multi-utilisateur, dashboard financier, cloud/Docker, fine-tuning, multi-agents, mémoire longue, CI avancée, gestion de portefeuille. Ne rien ajouter avant validation des livrables. Les choix 15 fiches, 100 transactions, modèles proposés et plafonds sont des décisions de simplification, pas des exigences du professeur ; ajuster seulement si les mesures le justifient.

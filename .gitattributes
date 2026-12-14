@@ -1,0 +1,3 @@
+/data/corpus.jsonl text eol=crlf
+/data/transactions.csv text eol=crlf
+/tests.jsonl text eol=crlf
