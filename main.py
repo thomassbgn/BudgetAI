@@ -1,5 +1,6 @@
 """Contrats communs de BudgetAI, partagés par le routeur, l'UI et l'évaluation."""
 
+from calendar import monthrange
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -270,11 +271,25 @@ def estimate_input_tokens(messages: Sequence[Message], tools: Sequence[ToolSchem
 
 _TOOL_ACTION = re.compile(r"\b(enregistr\w*|sauvegard\w*|simul\w*|objectif\b[^.!?]*\d)\b")
 _GOAL_CHANGE = re.compile(r"\b(modifi\w*|chang\w*|remplac\w*|finalement)\b")
-_DATA_PERIOD = re.compile(r"\b(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|"
-                          r"ce mois|mois dernier|cette semaine|hier|aujourd'hui|20\d\d)\b")
+_MONTHS = ("janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre",
+           "octobre", "novembre", "decembre")
+_DATA_PERIOD = re.compile(r"\b(" + "|".join(_MONTHS) +
+                          r"|ce mois|mois dernier|cette semaine|hier|aujourd'hui|20\d\d)\b")
 _BUDGET_DATA = re.compile(r"\b(depenses?|revenus?|solde|budget|transactions?|loisirs|abonnements?|alimentation|transport)\b")
 _DIRECT_QUERY = re.compile(r"\b(combien (?:j'ai|ai-je) depense|(?:liste|affiche|montre).{0,32}transactions|"
                            r"(?:quel est|calcule) mon solde|mes depenses)\b")
+_PERSONAL_TOTALS = re.compile(r"\b(mes (?:depenses|revenus)|mon (?:solde|taux d'epargne)|"
+                              r"combien (?:j'ai|ai-je) depense)\b")
+_MONTHLY_SUMMARY = re.compile(
+    r"\s*en (?P<month>" + "|".join(_MONTHS) + r") (?P<year>20\d\d),?\s+"
+    r"quels sont mes revenus, mes depenses, mon solde et mon taux d'epargne"
+    r"(?:, defini comme le solde (?:sur|divise par) les revenus)?\s*[?.]?\s*"
+)
+
+
+def _normalize_budget_query(message: str) -> str:
+    text = "".join(character for character in normalize("NFKD", message.casefold()) if not combining(character))
+    return text.replace("’", "'")
 
 
 def _requests_budget_tools(message: str | None, context: RunContext) -> bool:
@@ -282,8 +297,7 @@ def _requests_budget_tools(message: str | None, context: RunContext) -> bool:
         return True
     if not message:
         return False
-    text = "".join(character for character in normalize("NFKD", message.casefold()) if not combining(character))
-    text = text.replace("’", "'")
+    text = _normalize_budget_query(message)
     return bool(_TOOL_ACTION.search(text) or _DIRECT_QUERY.search(text)
                 or (_DATA_PERIOD.search(text) and _BUDGET_DATA.search(text))
                 or (context.pending_action and _GOAL_CHANGE.search(text)))
@@ -386,13 +400,22 @@ def _run_typed_agent(level, message, history, context):
 
     pending = context.pending_action
     decision = context.confirmation
+    query = _normalize_budget_query(message or "")
+    summary = _MONTHLY_SUMMARY.fullmatch(query)
     agent_context = {
         "db": context.db, "reference_date": context.reference_date.isoformat(),
+        "requires_budget_calculation": bool(_DATA_PERIOD.search(query) and _PERSONAL_TOTALS.search(query)),
         "pending_action": {"id": pending["action_id"], "level": pending["level"],
                            "name": pending["name"], "args": pending["arguments"]} if pending else None,
         "decision": decision["decision"] if decision else None,
         "action_id": decision["action_id"] if decision else None,
     }
+    if summary:
+        year, month = int(summary["year"]), _MONTHS.index(summary["month"]) + 1
+        agent_context["monthly_summary_period"] = {
+            "start_date": date(year, month, 1).isoformat(),
+            "end_date": date(year, month, monthrange(year, month)[1]).isoformat(),
+        }
     ranking = None
 
     def retrieve_passages(query, k, rerank):

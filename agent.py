@@ -27,6 +27,8 @@ DOCUMENT_RULES = (
     "si aucune source ne répond à une demande documentaire."
 )
 TOOL_RULES = (
+    "Pour les données du budget de l'utilisateur, consulte les outils avant de conclure que les données manquent. "
+    "Les passages documentaires servent aux questions de méthode. "
     "Pour totaux, solde, poste principal ou part du total, commence par calculate_budget. "
     "Pour un mois entier, passe son premier et son dernier jour; les totaux et soldes globaux sont sans catégorie. "
     "Ne répète pas un appel réussi. Fais un seul appel à la fois sauf comparaison, jamais plus de quatre. "
@@ -219,6 +221,7 @@ def run(level, message, history, context, *, generate, retrieve):
     messages.extend(_history_messages(history))
     messages.append({"role": "user", "content": message})
     schemas = TOOL_SCHEMAS if level >= 2 else None
+    requires_budget_calculation = bool(schemas and context.get("requires_budget_calculation"))
     requested_reduction = bool(schemas and REDUCTION.search(message) and REDUCTION_AMOUNT.search(message))
     tool_context = {"db": context.get("db")}
     spent = 0
@@ -262,7 +265,30 @@ def run(level, message, history, context, *, generate, retrieve):
                 missing_simulation = (
                     requested_reduction and "calculate_budget" in used_tools and "simulate_savings" not in used_tools
                 )
-                if last_tool_failed or missing_simulation:
+                try:
+                    final_answer = _final_answer(text, passages)
+                except ValueError:
+                    final_answer = None
+                missing_budget = (requires_budget_calculation and "calculate_budget" not in used_tools
+                                  and (final_answer is None or final_answer[1] != "clarification"))
+                summary_period = context.get("monthly_summary_period")
+                if missing_budget and summary_period:
+                    outcome = execute("calculate_budget", summary_period, tool_context)
+                    events.append({"step": step, "call_id": str(uuid4()), "name": "calculate_budget",
+                                   "arguments": summary_period, **outcome})
+                    if not outcome["ok"]:
+                        steps.append({"type": "error", "stage": "tools", "step": step})
+                        return finish(outcome["error"]["message"], "error")
+                    budget = outcome["result"]
+                    rate = budget["savings_rate_percent"]
+                    rate_text = "indéfini avec des revenus nuls" if rate is None else f"{rate:.2f} %".replace(".", ",")
+                    return finish(
+                        f"Revenus **{format_euros(budget['income_cents'])}**, "
+                        f"dépenses **{format_euros(budget['expenses_cents'])}**, "
+                        f"solde **{format_euros(budget['balance_cents'])}**, taux d’épargne **{rate_text}**.",
+                        "answered",
+                    )
+                if last_tool_failed or missing_simulation or missing_budget:
                     if tool_retry or step == step_limit:
                         steps.append({"type": "error", "stage": "tools", "step": step})
                         return finish("Le calcul demandé n'a pas abouti. Reformule la demande pour le relancer.",
@@ -270,18 +296,20 @@ def run(level, message, history, context, *, generate, retrieve):
                     if last_tool_failed:
                         correction = ("Un appel a échoué. Corrige-le en utilisant les noms exacts du schéma "
                                       "de l'outil avant de donner les chiffres.")
-                    else:
+                    elif missing_simulation:
                         correction = ("La baisse demandée doit être calculée avec simulate_savings. "
                                       "Appelle cet outil avec la période, le poste et le pourcentage demandés.")
+                    else:
+                        correction = ("Appelle maintenant calculate_budget avec les dates de début et de fin "
+                                      "de la période demandée. Utilise la catégorie seulement si elle est demandée. "
+                                      "Les transactions nécessaires sont dans la base budgétaire.")
                     steps.append({"type": "tool_retry", "step": step, "tool_error": last_tool_failed})
                     messages.append({"role": "user", "content": correction})
                     tool_retry = True
                     continue
-                try:
-                    answer, status, citations = _final_answer(text, passages)
-                except ValueError:
+                if final_answer is None:
                     if format_retry or step == step_limit:
-                        raise
+                        raise ValueError("Format de réponse invalide.")
                     steps.append({"type": "format_retry", "step": step})
                     messages.append({"role": "user", "content": (
                         "Termine la réponse à ma demande en utilisant les résultats disponibles. "
@@ -291,7 +319,7 @@ def run(level, message, history, context, *, generate, retrieve):
                     )})
                     format_retry = True
                     continue
-                return finish(answer, status, citations)
+                return finish(*final_answer)
             if not step_schemas or len(calls) > MAX_TOOLS_PER_STEP:
                 steps.append({"type": "limit", "kind": "tool_calls", "step": step})
                 return finish("Le nombre d'appels d'outils autorisé est dépassé.", "error")

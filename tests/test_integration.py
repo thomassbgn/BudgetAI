@@ -1,12 +1,15 @@
 import csv
 import json
 from collections import Counter
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 import main
+from tools import new_database
 
 
 def _reply(answer, citations=(), calls=()):
@@ -122,6 +125,46 @@ def test_scenario_files_have_business_oracles():
     for case in cases:
         if case["id"] in owned:
             assert case["expected_db_delta"]["savings_goals_added"] == expected_goals.get(case["id"], [])
+
+
+@pytest.mark.parametrize("question, expected_model_calls", [
+    ("En novembre 2026, quels sont mes revenus, mes dépenses, mon solde et mon taux d’épargne ?", 1),
+    ("Quels sont mes revenus et mes dépenses pour novembre 2026 ?", 3),
+])
+def test_personal_monthly_totals_use_sqlite_after_documentary_abstention(monkeypatch, question, expected_model_calls):
+    import llm
+    import rag
+
+    model_calls = []
+
+    def retrieve(query, k=5, rerank=False):
+        return {"passages": [], "before_rerank": [], "after_rerank": []}
+
+    def generate(messages, tools=None):
+        assert tools is not None
+        model_calls.append(messages[-1]["content"])
+        if messages[-1]["content"].startswith("Appelle maintenant calculate_budget"):
+            return _reply("", calls=[("calculate_budget", {"start_date": "2026-11-01", "end_date": "2026-11-30"})])
+        if any(message["role"] == "tool" for message in messages):
+            return _reply("Le solde est de 529,21 € et le taux d’épargne de 22,28 %.")
+        return {**_reply(""), "text": '{"answer":"Les passages ne contiennent pas ces données.",'
+                                      '"status":"abstained","citations":[]}'}
+
+    monkeypatch.setattr(rag, "retrieve", retrieve)
+    monkeypatch.setattr(llm, "generate", generate)
+    db = new_database()
+    try:
+        result = main.run(2, question, [], main.RunContext(db=db, reference_date=date(2026, 11, 30),
+                                                           run_id="budget-retry"))
+    finally:
+        db.close()
+
+    assert result["status"] == "answered"
+    assert len(model_calls) == expected_model_calls
+    event, = result["tool_events"]
+    assert event["name"] == "calculate_budget"
+    assert event["result"]["data"]["balance_cents"] == 52921
+    assert event["result"]["data"]["savings_rate_percent"] == 22.28
 
 
 def test_streamlit_chat_confirmation_reset_and_level_isolation(monkeypatch):

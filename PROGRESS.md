@@ -143,3 +143,9 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 - `python -m pytest -q` : 73 tests réussis. Dans un clone propre avec l’environnement Python 3.12 existant, `python -m pytest -q --basetemp <dossier-dédié>` donne aussi 73 réussites. `python -m pip check` valide les dépendances, `python eval.py` régénère le même CSV et le point de contrôle Streamlit répond HTTP 200. Le contrôle des fichiers suivis ne relève aucun motif de secret connu.
 - Les trois fichiers d’entrée conservent les fins de ligne de la campagne à l’extraction Git, y compris si `core.autocrlf` est désactivé. Les empreintes du protocole restent inchangées. PDF relu page par page, vidéo vérifiée visuellement et flux H.264/AAC décodés intégralement.
 - Reste la revue de Nils sur l’état final et le pass³, puis la revue commune des livrables et la fusion.
+
+## 14 décembre 2026 — Calcul du budget dans Streamlit
+
+- La trace d’une demande de totaux personnels au niveau 2 montrait deux réponses du modèle sans appel SQLite, puis une abstention fondée sur les fiches documentaires. Aux niveaux 2 et 3, l’agent relance une fois `calculate_budget` si une demande de totaux personnels avec une période reçoit une réponse sans calcul, sauf si le modèle demande une précision.
+- Pour la formulation qui demande les quatre indicateurs d’un seul mois nommé, l’agent peut appeler directement `calculate_budget` si le modèle omet l’appel. Un essai Ollama au niveau 2 avec une abstention dans l’historique a renvoyé les revenus, les dépenses, le solde et le taux attendus, avec un appel SQLite réussi dans la trace.
+- Les tests de régression couvrent la relance et le calcul direct. `python -m pytest -q` donne 75 réussites.
