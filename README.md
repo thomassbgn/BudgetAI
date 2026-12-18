@@ -31,19 +31,30 @@ python3.12 -m venv .venv
 cp .env.example .env
 ```
 
-Le modèle commun retenu est Qwen3 4B Instruct 2507. Démarrez Ollama et installez le modèle avec `ollama pull qwen3:4b-instruct-2507-q4_K_M`. Le client Python utilise le serveur local. Renseignez votre fichier `.env` comme suit, puis gardez-le sur votre machine.
+L’application est branchée par défaut sur le modèle OpenAI `gpt-6-luna`, comme le demande la consigne. Après avoir copié `.env.example` vers `.env`, renseignez seulement votre clé dans `LLM_API_KEY`. Le fichier `.env` est ignoré par git : la clé ne doit jamais être commitée.
+
+```dotenv
+LLM_API_KEY=<votre clé OpenAI>
+LLM_MODEL=gpt-6-luna
+LLM_BASE_URL=https://api.openai.com/v1
+```
+
+> **Note sur le modèle.** Nous n’avons pris connaissance de la consigne imposant `gpt-6-luna` qu’en fin de projet. Toutes nos mesures (`results/`, `python eval.py`), le rapport PDF et la vidéo ont donc été produits avec **Qwen3 4B Instruct 2507** exécuté en local par Ollama. Faute de temps, la campagne n’a pas été relancée avec `gpt-6-luna` : les chiffres du tableau ne valent que pour Qwen3.
+>
+> Le 18 décembre 2026, nous avons branché l’application sur `gpt-6-luna` avec la clé OpenAI fournie et lancé une requête de test. L’API a refusé l’appel avec l’erreur `401 expired_secret_key` (« Your API key has expired »). Nous n’avons donc pas pu vérifier le fonctionnement de l’application avec `gpt-6-luna` : la configuration est en place, mais elle demande une clé valide. Dans l’interface, ce refus s’affiche sous la forme « Le fournisseur LLM est indisponible. »
+
+Pour reproduire les conditions des mesures, démarrez Ollama, installez le modèle avec `ollama pull qwen3:4b-instruct-2507-q4_K_M` et utilisez ce `.env` (la valeur `ollama` est fournie au SDK pour l’accès au serveur local) :
 
 ```dotenv
 LLM_API_KEY=ollama
 LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M
 LLM_BASE_URL=http://127.0.0.1:11434/v1
 ```
-
-La valeur `ollama` est fournie au SDK pour l’accès au serveur local. L’empreinte du modèle, la version du serveur et les paramètres communs aux quatre niveaux figurent dans [le contrat A2](CONTRACTS.md).
+ L’empreinte du modèle, la version du serveur et les paramètres communs aux quatre niveaux figurent dans [le contrat A2](CONTRACTS.md).
 
 ## Lancer l’interface
 
-Avec Ollama démarré et l’environnement activé :
+Avec le fichier `.env` renseigné et l’environnement activé :
 
 ```powershell
 streamlit run app.py
@@ -61,7 +72,7 @@ Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\A
 
 ## Résultats
 
-Campagne finale : 40 cas de [tests.jsonl](tests.jsonl) (20 réponses dans les documents, 5 absentes, 10 tâches en plusieurs étapes, 5 demandes ambiguës ou hors sujet), 200 essais, Qwen3 4B en local. Valeurs issues de [results/metrics.csv](results/metrics.csv).
+Campagne finale, réalisée avec Qwen3 4B en local (voir la note sur le modèle) : 40 cas de [tests.jsonl](tests.jsonl) (20 réponses dans les documents, 5 absentes, 10 tâches en plusieurs étapes, 5 demandes ambiguës ou hors sujet), 200 essais, Qwen3 4B en local. Valeurs issues de [results/metrics.csv](results/metrics.csv).
 
 | Niveau | Recall@5 | MRR@5 | Exactitude | Fidélité | Abstention | Succès tâches | pass^3 | Tokens entrée / requête | Latence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -36,11 +36,11 @@ def test_pandas_can_read_sqlite():
     assert frame["value"].tolist() == [1]
 
 
-def test_environment_example_contains_empty_placeholders():
+def test_environment_example_targets_openai_without_key():
     example = Path(__file__).resolve().parents[1] / ".env.example"
 
     assert dotenv_values(example, interpolate=False) == {
         "LLM_API_KEY": "",
-        "LLM_MODEL": "",
-        "LLM_BASE_URL": "",
+        "LLM_MODEL": "gpt-6-luna",
+        "LLM_BASE_URL": "https://api.openai.com/v1",
     }
