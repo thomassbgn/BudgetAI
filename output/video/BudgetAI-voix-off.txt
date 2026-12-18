@@ -1,0 +1,100 @@
+BudgetAI — Texte de voix-off pour la vidéo de démonstration
+Vidéo : output/video/BudgetAI-demonstration-app.mp4 · durée 3:00 · MP4 H.264 1080p 30 i/s · sans son
+Débit conseillé : environ 140 mots par minute (calme). Les minutages indiquent quand chaque plan commence.
+Tout ce qui apparaît à l'écran vient de l'application réelle (Streamlit + Ollama local, Qwen3 4B), enregistrée le 14 décembre 2026.
+Seuls les temps d'attente du modèle sont accélérés ; le bandeau « traitement local accéléré » le signale à l'écran.
+
+Le sujet demande : un cas réussi, une abstention, une tâche en plusieurs étapes avec sa trace, une action validée.
+Correspondance : chapitres 1, 2, 3 et 4 de la vidéo.
+
+────────────────────────────────────────────────────────────────────
+[0:00 – 0:14] INTRODUCTION — carte titre, puis écran d'accueil de l'app
+────────────────────────────────────────────────────────────────────
+Voici BudgetAI, un assistant budgétaire en français, construit en quatre niveaux :
+le modèle seul, la recherche documentaire, l'agent avec des outils, puis l'agent avec reranking.
+Tout tourne en local, sur des données fictives. Voyons-le en action.
+
+────────────────────────────────────────────────────────────────────
+[0:14 – 0:20] 1 · CAS RÉUSSI — carte, puis choix du niveau 1
+────────────────────────────────────────────────────────────────────
+Premier cas : une question de méthode, au niveau 1, celui de la recherche documentaire.
+
+[0:20 – 0:32] Saisie de la question et réponse
+Je demande comment répartir mon revenu net avec la méthode 50/30/20.
+La réponse est exacte : 50 % pour les besoins, 30 % pour les envies, 20 % pour l'épargne.
+Sous la réponse, l'application affiche le statut, les tokens et la durée.
+
+[0:32 – 0:41] Ouverture des « Sources documentaires »
+Et surtout, elle cite sa source : la fiche « repartition », retrouvée par la recherche dense.
+Chaque affirmation documentaire est rattachée à un passage.
+
+────────────────────────────────────────────────────────────────────
+[0:41 – 0:46] 2 · ABSTENTION — carte
+────────────────────────────────────────────────────────────────────
+Deuxième cas : une question dont la réponse n'est pas dans les documents.
+
+[0:46 – 1:00] Question et abstention
+Quel taux ma banque appliquait-elle à mon compte en 2023 ?
+Aucune fiche ne contient cette information. Plutôt que d'inventer un chiffre,
+BudgetAI s'abstient, avec le statut « Abstention ».
+Sur nos cinq questions de ce type, le niveau 1 s'abstient dans 100 % des cas, contre 60 % pour le modèle seul.
+
+────────────────────────────────────────────────────────────────────
+[1:00 – 1:07] 3 · TÂCHE EN PLUSIEURS ÉTAPES — carte, puis choix du niveau 3
+────────────────────────────────────────────────────────────────────
+Troisième cas : une tâche sur le compte, au niveau 3, l'agent avec reranking.
+
+[1:07 – 1:24] Question et réponse
+Je lui demande de comparer une baisse de 10 % et de 25 % de mes loisirs en novembre.
+L'agent répond : 17,51 euros d'économie et un solde de 546,72 euros dans le premier cas ;
+43,77 euros et 572,98 euros dans le second.
+Ces chiffres ne sont pas inventés par le modèle : ils viennent des outils.
+
+[1:24 – 1:51] Ouverture et défilement de la « Trace d'exécution »
+La trace le prouve. On y voit d'abord la recherche documentaire,
+puis l'appel au modèle, qui décide d'utiliser un outil.
+Premier appel : simulate_savings, catégorie loisirs, réduction de 10 %.
+Le résultat est calculé en centimes par Python, à partir de la base SQLite.
+Deuxième appel : le même outil, avec 25 %.
+Chaque étape enregistre ses arguments, son résultat et les tokens consommés ;
+la même trace est écrite en JSONL pour l'analyse d'erreurs.
+
+────────────────────────────────────────────────────────────────────
+[1:51 – 1:57] 4 · ACTION VALIDÉE — carte, puis choix du niveau 2
+────────────────────────────────────────────────────────────────────
+Dernier cas : une action qui écrit dans la base, au niveau 2.
+
+[1:57 – 2:14] Question, réponse et carte « Objectif à confirmer »
+Je demande de calculer mon solde de novembre, puis d'enregistrer un objectif Vacances de 200 euros par mois.
+L'agent calcule le solde, 529,21 euros, prépare l'objectif… mais ne l'écrit pas.
+L'interface affiche une carte de confirmation, avec les arguments exacts.
+
+[2:14 – 2:22] Trace : confirmation en attente
+Dans la trace, l'outil d'écriture a été refusé tant que l'utilisateur n'a pas confirmé :
+l'action est « en attente », identifiée par un numéro unique.
+
+[2:22 – 2:33] Clic sur « Confirmer », puis message « L'objectif d'épargne a été enregistré »
+Je confirme. Cette fois, l'objectif est enregistré.
+Remarquez : zéro token. C'est le code Python, pas le modèle, qui autorise l'écriture.
+
+[2:33 – 2:42] Trace : « outcome » : « confirmed »
+La trace montre l'action confirmée, avec le libellé et le montant.
+Le même identifiant ne peut pas être utilisé deux fois.
+
+────────────────────────────────────────────────────────────────────
+[2:42 – 3:00] CONCLUSION — cartes « Ce que chaque niveau apporte », puis fin
+────────────────────────────────────────────────────────────────────
+Sur nos 40 scénarios et 200 essais, le RAG fait passer l'exactitude de 42,5 à 62,5 %
+et l'abstention correcte à 100 %.
+L'agent est le seul à réaliser les tâches, sans aucune écriture non confirmée.
+Le reranking améliore le pass^3 de 30 à 40 %, pour 27 % de latence en plus.
+Le code, les tests, les résultats bruts et le rapport sont dans le dépôt. Merci !
+
+────────────────────────────────────────────────────────────────────
+Notes pour le montage
+- La vidéo est déjà en MP4 H.264, sans piste audio : importer le MP4 et l'enregistrement de la voix dans votre logiciel
+  (Clipchamp, DaVinci Resolve, CapCut…), caler la voix sur les minutages ci-dessus et exporter en MP4.
+- Si la voix est plus courte qu'un plan, on peut laisser le silence. Si elle est plus longue, il est plus simple
+  de raccourcir le texte que de couper la vidéo.
+- Chiffres affichés pendant l'enregistrement (tokens en entrée) : niveau 1 : 1 682 ; niveau 3 : 6 658 (environ 40 s en local) ;
+  niveau 2 : 6 017 (environ 16 s) ; confirmation : 0 token.

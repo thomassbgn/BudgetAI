@@ -154,3 +154,16 @@ Prochaine étape commune. Relire A2 et A3, brancher les adaptateurs réels dans 
 
 - Nouveau thème Streamlit vert profond et menthe, avec motifs euro, pourcentage et histogramme en arrière-plan. Le niveau et la réinitialisation sont regroupés, et le chat vide affiche un exemple adapté au niveau choisi.
 - Contrôle visuel dans Chrome à 1 440 et 390 px, sans défilement horizontal. Les 75 tests passent, dont ceux du chat, de l’isolation des niveaux et de la confirmation des objectifs.
+
+## 14 décembre 2026 — Vérification du sujet et rapport de quatre pages
+
+- Revue des livrables de la section 4 du sujet : README, `requirements.txt`, `.env.example`, aucun secret suivi (`.env` ignoré), `tests.jsonl` à 40 cas (20/5/10/5, IDs uniques), résultats bruts N0–N3 (40/40/60/60 lignes), 232 traces, annotations et `failure-analysis.json`. `python eval.py` régénère `results/metrics.csv` à l’identique. `pytest -q --basetemp <dossier-dédié>` : 75 réussites.
+- Requêtes réelles relancées (Streamlit sur le port 8502 et `main.run`) : N0 et N1 s’abstiennent sur le solde de novembre, N2 et N3 appellent `calculate_budget` et annoncent 529,21 €. Au niveau 2, l’objectif Vacances à 200 € passe en `confirmation_required`, puis le clic Confirmer l’enregistre sans appel au modèle (0 token, 25 ms).
+- Le [rapport PDF](output/pdf/BudgetAI-rapport.pdf) passe à quatre pages, au style de l’interface, et ajoute le schéma d’architecture, les choix justifiés par des mesures, la démonstration multi-niveaux, le tableau N0–N3, les cinq échecs, les limites et le coût. Sa source est [BudgetAI-rapport.html](output/pdf/BudgetAI-rapport.html), imprimée avec Edge sans en-tête. Le tableau mesure le code de la campagne du 8 décembre ; le rapport précise que la relance de `calculate_budget` du 14 décembre n’y est pas incluse.
+- Reste la revue commune du rapport et, si l’équipe le souhaite, une nouvelle campagne pour mesurer le code du 14 décembre.
+
+## 14 décembre 2026 — Vidéo de démonstration sur l’application réelle
+
+- Playwright (Chromium 1248) pilote Streamlit sur le port 8502 avec le modèle Ollama local et capture chaque étape en 1920 × 1080 : D03 au niveau 1 (réponse et source `repartition`), U01 au niveau 1 (abstention), M05 au niveau 3 (deux appels `simulate_savings`, 17,51 € et 43,77 € d’économie, trace dépliée), M07 au niveau 2 (solde 529,21 €, action en attente, clic Confirmer, `outcome: confirmed`, 0 token).
+- Seules les attentes du modèle sont raccourcies, avec un bandeau « traitement local accéléré ». La vidéo [BudgetAI-demonstration-app.mp4](output/video/BudgetAI-demonstration-app.mp4) dure 3:00, en H.264 1080p 30 i/s sans piste audio. Les transitions sont adoucies : fondu avec léger zoom autour des cartes titre, fondu court entre les plans. Les images et les minutages des chapitres sont ceux de l’enregistrement d’origine.
+- Le [texte de voix-off](output/video/BudgetAI-voix-off.txt) suit les minutages des chapitres. Reste l’enregistrement de la voix.

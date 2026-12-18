@@ -41,6 +41,16 @@ LLM_BASE_URL=http://127.0.0.1:11434/v1
 
 La valeur `ollama` est fournie au SDK pour l’accès au serveur local. L’empreinte du modèle, la version du serveur et les paramètres communs aux quatre niveaux figurent dans [le contrat A2](CONTRACTS.md).
 
+## Lancer l’interface
+
+Avec Ollama démarré et l’environnement activé :
+
+```powershell
+streamlit run app.py
+```
+
+La page permet de choisir le niveau 0 à 3. Elle affiche la réponse, les sources citées, le statut, une trace dépliable (étapes, outils, arguments, tokens, durée) et les boutons « Confirmer » / « Annuler » avant toute écriture. Le bouton « Réinitialiser la session » repart d’une base neuve.
+
 ## Tests et évaluation
 
 Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `source .venv/bin/activate` sous macOS ou Linux, puis exécutez `python -m pip check` et `pytest -q`. Les tests fonctionnent hors réseau, avec des modèles simulés. Le niveau 1 charge l’encodeur `intfloat/multilingual-e5-small` sur CPU au premier appel et garde l’index FAISS en mémoire.
@@ -49,8 +59,34 @@ Pour valider l’installation, activez l’environnement avec `.\.venv\Scripts\A
 
 `python eval.py --results results/initial` reproduit le tableau des 120 essais N0–N2. La mesure finale comporte 200 essais. Le protocole approuvé contient `mode` (`initial` ou `final`), `llm` (`model`, `model_digest`, `ollama_version`, `temperature`, `max_output_tokens`, `timeout_seconds`, `reasoning`), `sha256` (empreintes de `corpus.jsonl`, `transactions.csv` et `tests.jsonl`) et, pour la finale, `reranker` (`model`, `revision`). Le code vérifie ces valeurs avant les appels. Pour une nouvelle exécution, ajoutez `--run --protocol chemin/protocole.json --confirm-protocol`, `--initial` pour la mesure initiale et `--results` avec un dossier neuf.
 
+## Résultats
+
+Campagne finale : 40 cas de [tests.jsonl](tests.jsonl) (20 réponses dans les documents, 5 absentes, 10 tâches en plusieurs étapes, 5 demandes ambiguës ou hors sujet), 200 essais, Qwen3 4B en local. Valeurs issues de [results/metrics.csv](results/metrics.csv).
+
+| Niveau | Recall@5 | MRR@5 | Exactitude | Fidélité | Abstention | Succès tâches | pass^3 | Tokens entrée / requête | Latence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 · LLM seul | — | — | 0,425 | — | 0,6 | — | — | 121 | 1,1 s |
+| 1 · RAG | 0,975 | 0,95 | 0,625 | 1,0 | 1,0 | — | — | 1 558 | 17,6 s |
+| 2 · Agent | 0,975 | 0,95 | 0,45 | 0,95 | 1,0 | 0,3 | 0,3 | 2 837 | 33,9 s |
+| 3 · Agent + reranking | 1,0 (après reclassement) | 1,0 | 0,475 | 0,95 | 1,0 | 0,4 | 0,4 | 2 984 | 43,2 s |
+
+## Contenu du dépôt
+
+| Chemin | Rôle |
+| --- | --- |
+| `main.py` | Point d’entrée commun `run(level, …)` utilisé par l’interface et l’évaluation |
+| `llm.py`, `rag.py`, `agent.py`, `tools.py` | Client LLM, recherche FAISS et reclassement, boucle d’agent bornée, quatre outils et contrôle des actions |
+| `app.py`, `app.css` | Interface Streamlit |
+| `eval.py` | Calcul du tableau et lancement d’une campagne |
+| `data/` | Corpus documentaire (15 fiches) et transactions fictives |
+| `tests.jsonl` | Jeu de test de 40 cas |
+| `results/` | Résultats bruts par niveau, traces JSONL, annotations, métriques, analyse des échecs ; `results/initial/` pour la mesure initiale N0–N2 |
+| `tests/` | Tests automatiques hors réseau |
+| `output/` | Rapport PDF et vidéos |
+
 ## Livrables
 
-- [Rapport comparatif (PDF, 3 pages)](output/pdf/BudgetAI-rapport.pdf)
+- [Rapport comparatif (PDF, 4 pages)](output/pdf/BudgetAI-rapport.pdf), généré depuis [sa source HTML](output/pdf/BudgetAI-rapport.html)
 - [Démonstration commentée (MP4, 3 min 10 s)](output/video/BudgetAI-demonstration.mp4), à partir des réponses et traces enregistrées pendant la campagne.
+- [Démonstration sur l’application réelle (MP4, 3 min, sans son)](output/video/BudgetAI-demonstration-app.mp4) et son [texte de voix-off minuté](output/video/BudgetAI-voix-off.txt) : cas réussi, abstention, tâche multi-étapes avec sa trace, action validée.
 - [Métriques finales (CSV)](results/metrics.csv) et [analyse de cinq échecs (JSON)](results/failure-analysis.json)
