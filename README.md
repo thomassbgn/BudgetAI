@@ -87,6 +87,5 @@ Campagne finale : 40 cas de [tests.jsonl](tests.jsonl) (20 réponses dans les do
 ## Livrables
 
 - [Rapport comparatif (PDF, 4 pages)](output/pdf/BudgetAI-rapport.pdf), généré depuis [sa source HTML](output/pdf/BudgetAI-rapport.html)
-- [Démonstration commentée (MP4, 3 min 10 s)](output/video/BudgetAI-demonstration.mp4), à partir des réponses et traces enregistrées pendant la campagne.
-- [Démonstration sur l’application réelle (MP4, 3 min, sans son)](output/video/BudgetAI-demonstration-app.mp4) et son [texte de voix-off minuté](output/video/BudgetAI-voix-off.txt) : cas réussi, abstention, tâche multi-étapes avec sa trace, action validée.
+- [Démonstration commentée présente dans le dossier rendu]
 - [Métriques finales (CSV)](results/metrics.csv) et [analyse de cinq échecs (JSON)](results/failure-analysis.json)
